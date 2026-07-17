@@ -59,7 +59,14 @@ export const exampleSectionSchema = z
   })
   .strict();
 
+export const exampleAnswerSchema = z
+  .object({
+    answer: z.string().trim().min(1).max(700),
+  })
+  .strict();
+
 export type InterviewPhase = z.infer<typeof interviewPhaseSchema>;
 export type InterviewerTurn = z.infer<typeof interviewerTurnSchema>;
 export type Feedback = z.infer<typeof feedbackSchema>;
 export type ExampleSection = z.infer<typeof exampleSectionSchema>;
+export type ExampleAnswer = z.infer<typeof exampleAnswerSchema>;
