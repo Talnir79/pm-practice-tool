@@ -10,6 +10,9 @@ import {
 } from "@/src/interview/session";
 import { FeedbackScorecard } from "./feedback-scorecard";
 import { questionLabel } from "./setup-panel";
+import { saveSession } from "@/src/history/storage";
+import { useSpeechRecognition } from "@/src/voice/use-speech-recognition";
+import { useSpeechSynthesis } from "@/src/voice/use-speech-synthesis";
 
 type ApiResult<T> = { data: T; providerMode: "openai" | "mock" };
 
@@ -30,6 +33,8 @@ export function InterviewRoom({
   const [error, setError] = useState<string>();
   const [providerMode, setProviderMode] = useState<"openai" | "mock">("mock");
   const openingStarted = useRef(false);
+  const recognition = useSpeechRecognition(setDraft);
+  const speech = useSpeechSynthesis();
 
   const updateSession = useCallback(
     (next: InterviewSession) => {
@@ -105,7 +110,9 @@ export function InterviewRoom({
       const result = (await response.json()) as ApiResult<Feedback> & { error?: string };
       if (!response.ok) throw new Error(result.error || "Feedback could not be generated.");
       setProviderMode(result.providerMode);
-      updateSession(completeInterview(session, result.data, elapsedSeconds));
+      const completed = completeInterview(session, result.data, elapsedSeconds);
+      if (typeof window !== "undefined") saveSession(window.localStorage, completed);
+      updateSession(completed);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Feedback could not be generated.");
     } finally {
@@ -158,10 +165,15 @@ export function InterviewRoom({
           <button
             className="icon-button"
             aria-label="Read question aloud"
-            onClick={() => speak(session.question.prompt)}
+            onClick={() =>
+              speech.speaking
+                ? speech.stop()
+                : speech.speak(session.question.prompt)
+            }
+            disabled={!speech.supported}
             type="button"
           >
-            ◖
+            {speech.speaking ? "■" : "◖"}
           </button>
         </header>
 
@@ -197,7 +209,25 @@ export function InterviewRoom({
             }}
           />
           <div className="composer-actions">
-            <span>⌘ + Enter to send</span>
+            <div className="voice-controls">
+              {recognition.supported ? (
+                <button
+                  className={recognition.status === "listening" ? "mic-button mic-button--active" : "mic-button"}
+                  onClick={() =>
+                    recognition.status === "listening"
+                      ? recognition.stop()
+                      : recognition.start(draft)
+                  }
+                  type="button"
+                >
+                  <span aria-hidden="true">●</span>
+                  {recognition.status === "listening" ? "Stop listening" : "Answer by voice"}
+                </button>
+              ) : (
+                <span>Voice isn’t supported here — typing works.</span>
+              )}
+              <span>⌘ + Enter to send</span>
+            </div>
             <div>
               <button className="button button--ghost" onClick={finishInterview} disabled={busy || session.messages.length === 0}>
                 End interview
@@ -207,6 +237,7 @@ export function InterviewRoom({
               </button>
             </div>
           </div>
+          {recognition.error ? <p className="voice-error" role="status">{recognition.error}</p> : null}
         </div>
       </section>
     </main>
@@ -221,10 +252,4 @@ function formatTime(totalSeconds: number) {
 
 function titleCase(value: string) {
   return value.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function speak(text: string) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
 }
