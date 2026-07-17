@@ -1,0 +1,8 @@
+.next/
+node_modules/
+coverage/
+.env*
+!.env.example
+src/questions/questions.tmp.json
+.DS_Store
+*.tsbuildinfo
