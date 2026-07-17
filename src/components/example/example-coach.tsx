@@ -103,7 +103,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
           </label>
           <button
             className="button button--primary"
-            onClick={() => { setActiveQuestion(selected); setSections([]); window.setTimeout(() => void 0, 0); }}
+            onClick={() => { setActiveQuestion(selected); setSections([]); }}
           >
             Start guided answer →
           </button>

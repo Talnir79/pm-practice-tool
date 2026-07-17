@@ -8,7 +8,13 @@ export function HistoryList() {
   const [selected, setSelected] = useState<HistoryEntry>();
   const [confirming, setConfirming] = useState(false);
 
-  useEffect(() => setItems(loadHistory(window.localStorage)), []);
+  useEffect(() => {
+    const timeout = window.setTimeout(
+      () => setItems(loadHistory(window.localStorage)),
+      0,
+    );
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   function clear() {
     if (!clearHistory(window.localStorage)) return;
