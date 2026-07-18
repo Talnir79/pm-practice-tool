@@ -32,18 +32,19 @@ Open [http://localhost:3000](http://localhost:3000).
 
 The app works immediately in mock mode. Mock mode exercises the full interview UX but does not meaningfully evaluate arbitrary answers.
 
-## OpenAI configuration
+## AI provider configuration
 
-Set these server-side variables in `.env.local`:
+Set these server-side variables in `.env.local`. For Gemini, use:
 
-```bash
-OPENAI_API_KEY=your_key_here
-OPENAI_MODEL=gpt-5-mini
+```dotenv
+AI_PROVIDER=gemini
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-3.5-flash
 ```
 
-`OPENAI_API_KEY` is read only by Next.js server route handlers and is never sent to the browser. `OPENAI_MODEL` is optional. The provider implementation uses the OpenAI Responses API with Zod-backed structured outputs, then validates the response again before returning it to the UI.
+`AI_PROVIDER` accepts `gemini`, `openai`, or `mock`. An explicit remote provider selection requires its matching API key and fails clearly when the key is missing. If `AI_PROVIDER` is absent, the legacy behavior remains: OpenAI is used when `OPENAI_API_KEY` exists; otherwise, the deterministic local mock provider is used.
 
-When `OPENAI_API_KEY` is absent, `getAiProvider()` selects the deterministic local mock provider and the interview room labels the session “Local mock mode.”
+Both remote providers run only in Next.js server route handlers, and API keys are never returned to the browser. Gemini output and OpenAI output are both validated with the existing Zod schemas before returning to the UI.
 
 ## Question data and refresh behavior
 
