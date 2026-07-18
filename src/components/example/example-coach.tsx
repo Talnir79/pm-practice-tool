@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { providerModeLabel, type ProviderMode } from "@/src/ai/provider-mode";
 import type { ExampleAnswer, ExampleSection } from "@/src/ai/schemas";
 import type { Question, QuestionMode } from "@/src/questions/types";
 
-type ApiResponse<T> = { data: T; providerMode: "openai" | "mock"; error?: string };
+type ApiResponse<T> = { data: T; providerMode: ProviderMode; error?: string };
 
 export function ExampleCoach({ questions }: { questions: Question[] }) {
   const [mode, setMode] = useState<QuestionMode>("ps");
@@ -17,6 +18,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [providerMode, setProviderMode] = useState<ProviderMode>("mock");
 
   const selected = eligible.find((item) => item.id === selectedId) ?? eligible[0];
 
@@ -38,6 +40,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
       });
       const result = (await response.json()) as ApiResponse<ExampleSection>;
       if (!response.ok) throw new Error(result.error || "The example could not continue.");
+      setProviderMode(result.providerMode);
       setSections((current) => [...current, result.data]);
       setAssumption("");
       setAnswer("");
@@ -67,6 +70,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
       });
       const result = (await response.json()) as ApiResponse<ExampleAnswer>;
       if (!response.ok) throw new Error(result.error || "The coach could not answer.");
+      setProviderMode(result.providerMode);
       setAnswer(result.data.answer);
       setQuestion("");
     } catch (requestError) {
@@ -119,6 +123,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
         <button className="back-link" onClick={() => setActiveQuestion(undefined)}>← Choose another question</button>
         <p className="eyebrow">{activeQuestion.mode === "ps" ? "Product Sense" : "Analytical Thinking"} example</p>
         <h1>{activeQuestion.prompt}</h1>
+        <p className="mode-note"><span className="status-dot" />{providerModeLabel(providerMode)}</p>
       </header>
 
       <div className="example-sections">
