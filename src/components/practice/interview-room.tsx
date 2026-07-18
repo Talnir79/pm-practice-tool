@@ -151,7 +151,7 @@ export function InterviewRoom({
         </div>
         <div className="mode-note">
           <span className="status-dot" />
-          {providerMode === "mock" ? "Local mock mode" : "OpenAI connected"}
+          {providerMode === "mock" ? "Demo mode — scripted prompts" : "OpenAI connected"}
         </div>
       </aside>
 

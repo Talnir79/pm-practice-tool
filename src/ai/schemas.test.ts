@@ -10,6 +10,7 @@ describe("AI contracts", () => {
         progress: 42,
         waitingForUser: true,
         isComplete: false,
+        responseType: "probe",
         rationaleCode: "missing_priority",
       }),
     ).toMatchObject({ phase: "segmentation" });

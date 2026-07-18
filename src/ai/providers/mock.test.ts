@@ -14,6 +14,7 @@ describe("mock AI provider", () => {
 
     expect(interviewerTurnSchema.parse(turn)).toMatchObject({
       phase: "assumptions",
+      responseType: "open",
       waitingForUser: true,
       isComplete: false,
     });
@@ -28,6 +29,7 @@ describe("mock AI provider", () => {
     });
 
     expect(turn.phase).toBe("framing");
+    expect(turn.responseType).toBe("open");
     expect(turn.message).toMatch(/frame|clarify/i);
   });
 

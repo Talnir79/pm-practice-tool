@@ -41,6 +41,7 @@ export function createMockProvider(): AiProvider {
           progress: 100,
           waitingForUser: false,
           isComplete: true,
+          responseType: "complete",
           rationaleCode: "all_sections_complete",
         };
       }
@@ -49,6 +50,11 @@ export function createMockProvider(): AiProvider {
         progress: Math.round((index / turns.length) * 100),
         waitingForUser: true,
         isComplete: false,
+        responseType: index === 0 ? "open" : "advance",
+        answerSignal:
+          index === 0
+            ? undefined
+            : "Demo mode advances by section and does not analyze answer content.",
         rationaleCode: index === 0 ? "open_section" : "advance_section",
       };
     },

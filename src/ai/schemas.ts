@@ -23,6 +23,8 @@ export const interviewerTurnSchema = z
     progress: z.number().int().min(0).max(100),
     waitingForUser: z.boolean(),
     isComplete: z.boolean(),
+    responseType: z.enum(["open", "probe", "advance", "clarify", "complete"]),
+    answerSignal: z.string().trim().min(1).max(220).optional(),
     rationaleCode: z.string().trim().min(1).max(80).optional(),
   })
   .strict();
