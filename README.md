@@ -42,6 +42,16 @@ GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-3.5-flash
 ```
 
+For OpenAI, use:
+
+```dotenv
+AI_PROVIDER=openai
+OPENAI_API_KEY=your_key_here
+OPENAI_MODEL=gpt-5-mini
+```
+
+`OPENAI_MODEL` is optional and defaults to `gpt-5-mini`.
+
 `AI_PROVIDER` accepts `gemini`, `openai`, or `mock`. An explicit remote provider selection requires its matching API key and fails clearly when the key is missing. If `AI_PROVIDER` is absent, the legacy behavior remains: OpenAI is used when `OPENAI_API_KEY` exists; otherwise, the deterministic local mock provider is used.
 
 Both remote providers run only in Next.js server route handlers, and API keys are never returned to the browser. Gemini output and OpenAI output are both validated with the existing Zod schemas before returning to the UI.
