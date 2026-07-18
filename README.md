@@ -10,7 +10,7 @@ A local-first personal web app for practicing Product Sense (PS) and Analytical 
 - Concise rubric feedback: dimension scores, evidence, improvements, and 2–3 next actions
 - Learn by Example mode with section-by-section pauses, changed assumptions, and follow-up questions
 - Local browser history only; no account or database
-- Automatic deterministic mock mode when no OpenAI key is configured
+- Automatic deterministic mock fallback when no provider is explicitly selected and no OpenAI key is configured
 - 2,589 deduplicated source questions: 1,570 PS and 1,019 AT
 
 There is no authentication, payment flow, dark mode, PDF upload, Template Coach, or deployment configuration.

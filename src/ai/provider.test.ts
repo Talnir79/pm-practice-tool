@@ -47,6 +47,12 @@ describe("AI provider selection", () => {
     expect(() => getAiProvider()).toThrow("GEMINI_API_KEY");
   });
 
+  it("rejects explicitly selected OpenAI without its key", () => {
+    process.env.AI_PROVIDER = "openai";
+    delete process.env.OPENAI_API_KEY;
+    expect(() => getAiProvider()).toThrow("OPENAI_API_KEY");
+  });
+
   it("rejects an unknown provider", () => {
     process.env.AI_PROVIDER = "unknown";
     expect(() => getAiProvider()).toThrow("Unsupported AI_PROVIDER");
@@ -56,5 +62,9 @@ describe("AI provider selection", () => {
     expect(providerModeLabel("gemini")).toBe("Gemini connected");
     expect(providerModeLabel("openai")).toBe("OpenAI connected");
     expect(providerModeLabel("mock")).toBe("Demo mode — scripted prompts");
+  });
+
+  it("shows a neutral status until the provider is known", () => {
+    expect(providerModeLabel(undefined)).toBe("Connecting…");
   });
 });

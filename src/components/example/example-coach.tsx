@@ -18,7 +18,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [providerMode, setProviderMode] = useState<ProviderMode>("mock");
+  const [providerMode, setProviderMode] = useState<ProviderMode>();
 
   const selected = eligible.find((item) => item.id === selectedId) ?? eligible[0];
 

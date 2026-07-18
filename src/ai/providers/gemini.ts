@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, type GenerateContentParameters } from "@google/genai";
 import { z, type ZodType } from "zod";
 import {
   exampleAnswerSchema,
@@ -20,16 +20,64 @@ type GeminiGenerationRequest = {
 
 export type GeminiGenerate = (request: GeminiGenerationRequest) => Promise<string>;
 
+export type GeminiClient = {
+  models: {
+    generateContent(request: GenerateContentParameters): Promise<{ text?: string }>;
+  };
+};
+
+const geminiJsonSchemaKeywords = new Set([
+  "$id",
+  "$defs",
+  "$ref",
+  "$anchor",
+  "type",
+  "format",
+  "title",
+  "description",
+  "enum",
+  "items",
+  "prefixItems",
+  "minItems",
+  "maxItems",
+  "minimum",
+  "maximum",
+  "anyOf",
+  "oneOf",
+  "properties",
+  "additionalProperties",
+  "required",
+  "propertyOrdering",
+]);
+
+function projectJsonSchema(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(projectJsonSchema);
+  if (typeof value !== "object" || value === null) return value;
+
+  const projected: Record<string, unknown> = {};
+  for (const [key, child] of Object.entries(value)) {
+    if (!geminiJsonSchemaKeywords.has(key)) continue;
+
+    if ((key === "properties" || key === "$defs") && typeof child === "object" && child) {
+      projected[key] = Object.fromEntries(
+        Object.entries(child).map(([name, schema]) => [name, projectJsonSchema(schema)]),
+      );
+    } else {
+      projected[key] = projectJsonSchema(child);
+    }
+  }
+  return projected;
+}
+
 function jsonSchemaForGemini(schema: ZodType) {
   const jsonSchema = z.toJSONSchema(schema, {
     target: "draft-7",
   });
-  delete jsonSchema.$schema;
-  return jsonSchema;
+  return projectJsonSchema(jsonSchema);
 }
 
-function createGeminiGenerate(apiKey: string): GeminiGenerate {
-  const client = new GoogleGenAI({ apiKey });
+function createGeminiGenerate(apiKey: string, injectedClient?: GeminiClient): GeminiGenerate {
+  const client = injectedClient ?? new GoogleGenAI({ apiKey });
   return async ({ model, instructions, input, schema }) => {
     const response = await client.models.generateContent({
       model,
@@ -52,10 +100,10 @@ function parseGeminiJson<T>(text: string, schema: ZodType<T>): T {
 
 export function createGeminiProvider(
   apiKey: string,
-  options: { model?: string; generate?: GeminiGenerate } = {},
+  options: { model?: string; generate?: GeminiGenerate; client?: GeminiClient } = {},
 ): AiProvider {
   const model = options.model ?? (process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash");
-  const generate = options.generate ?? createGeminiGenerate(apiKey);
+  const generate = options.generate ?? createGeminiGenerate(apiKey, options.client);
 
   async function structured<T>(instructions: string, input: unknown, schema: ZodType<T>) {
     const text = await generate({ model, instructions, input, schema });

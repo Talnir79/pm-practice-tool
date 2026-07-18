@@ -32,7 +32,7 @@ export function InterviewRoom({
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [providerMode, setProviderMode] = useState<ProviderMode>("mock");
+  const [providerMode, setProviderMode] = useState<ProviderMode>();
   const openingStarted = useRef(false);
   const recognition = useSpeechRecognition(setDraft);
   const speech = useSpeechSynthesis();
