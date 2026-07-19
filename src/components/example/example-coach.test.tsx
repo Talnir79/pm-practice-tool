@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Question } from "@/src/questions/types";
+import { loadHistory } from "@/src/history/storage";
 import { ExampleCoach } from "./example-coach";
 
 const question: Question = {
@@ -49,11 +50,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+beforeEach(() => localStorage.clear());
+
 describe("ExampleCoach", () => {
-  it("requests and renders the complete answer without Continue", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse({ data: walkthrough, providerMode: "gemini" }),
-    );
+  it("requests, renders, and saves each successful complete answer", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ data: walkthrough, providerMode: "gemini" }))
+      .mockResolvedValueOnce(jsonResponse({ data: walkthrough, providerMode: "gemini" }));
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
     render(<ExampleCoach questions={[question]} />);
@@ -73,6 +76,23 @@ describe("ExampleCoach", () => {
     expect(screen.getByText("Gemini Free tier connected")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
+    expect(loadHistory(localStorage)).toHaveLength(1);
+    expect(loadHistory(localStorage)[0]).toMatchObject({
+      activityType: "example",
+      status: "complete",
+      mode: "ps",
+      question: { id: question.id },
+      walkthrough,
+    });
+
+    await user.click(screen.getByRole("button", { name: /choose another question/i }));
+    await user.click(screen.getByRole("button", { name: /start guided answer/i }));
+    await screen.findByText("Success metrics and risks");
+
+    const savedExamples = loadHistory(localStorage);
+    expect(savedExamples).toHaveLength(2);
+    expect(savedExamples[0]?.id).not.toBe(savedExamples[1]?.id);
+
     const requestBody = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
     expect(requestBody).toEqual({
       action: "generate",
@@ -89,6 +109,7 @@ describe("ExampleCoach", () => {
     await user.click(screen.getByRole("button", { name: /start guided answer/i }));
 
     expect(screen.getByText(/generating your complete answer/i)).toBeInTheDocument();
+    expect(loadHistory(localStorage)).toEqual([]);
   });
 
   it("keeps the question and allows a manual retry after an API failure", async () => {
@@ -105,11 +126,28 @@ describe("ExampleCoach", () => {
 
     await user.click(screen.getByRole("button", { name: /start guided answer/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Gemini could not generate");
+    expect(loadHistory(localStorage)).toEqual([]);
     expect(screen.getByRole("heading", { name: question.prompt })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /regenerate answer/i }));
     expect(await screen.findByText("Success metrics and risks")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(loadHistory(localStorage)).toHaveLength(1);
+  });
+
+  it("does not save a failed example request", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({
+      error: "Gemini could not generate this answer.",
+      errorKind: "generic",
+      retryable: true,
+    }, 502)));
+    const user = userEvent.setup();
+    render(<ExampleCoach questions={[question]} />);
+
+    await user.click(screen.getByRole("button", { name: /start guided answer/i }));
+    await screen.findByRole("alert");
+
+    expect(loadHistory(localStorage)).toEqual([]);
   });
 
   it("counts down locally before enabling a quota retry", async () => {
@@ -131,9 +169,11 @@ describe("ExampleCoach", () => {
     const retry = screen.getByRole("button", { name: /regenerate answer/i });
     expect(retry).toBeDisabled();
     expect(screen.getByText("Try again in 2s")).toBeInTheDocument();
+    expect(loadHistory(localStorage)).toEqual([]);
 
     await act(async () => vi.advanceTimersByTimeAsync(2_000));
     expect(retry).toBeEnabled();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(loadHistory(localStorage)).toEqual([]);
   });
 });

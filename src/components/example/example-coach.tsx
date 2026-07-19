@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { providerModeLabel, type ProviderMode } from "@/src/ai/provider-mode";
 import type { ExampleWalkthrough } from "@/src/ai/schemas";
+import { saveCompletedExample } from "@/src/history/storage";
 import type { Question, QuestionMode } from "@/src/questions/types";
 
 type ExampleErrorKind =
@@ -78,6 +79,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
       }
       setProviderMode(result.providerMode);
       setWalkthrough(result.data);
+      saveCompletedExample(window.localStorage, target, result.data, result.providerMode);
     } catch {
       setError({
         message: "Gemini could not generate this answer. Please check your connection and try again.",
