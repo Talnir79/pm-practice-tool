@@ -197,4 +197,32 @@ describe("versioned local activity history", () => {
 
     expect(savePracticeDraft(failingStorage, activeSession(), 1, "draft")).toBe(false);
   });
+
+  it("preserves an existing draft when an invalid replacement is rejected", () => {
+    expect(savePracticeDraft(localStorage, activeSession(), 42, "valid draft")).toBe(true);
+
+    const invalidSession = {
+      ...activeSession(),
+      question: { ...question, prompt: undefined },
+    } as unknown as InterviewSession;
+
+    expect(savePracticeDraft(localStorage, invalidSession, 99, "invalid replacement")).toBe(false);
+    expect(loadPracticeDraft(localStorage, "session-1")).toMatchObject({
+      elapsedSeconds: 42,
+      draftAnswer: "valid draft",
+    });
+  });
+
+  it("rejects partial example data without removing the existing example", () => {
+    expect(saveCompletedExample(localStorage, question, walkthrough, "gemini", "example-1", 2_000)).toBe(true);
+
+    const partialWalkthrough = { sections: [] } as unknown as ExampleWalkthrough;
+
+    expect(saveCompletedExample(localStorage, question, partialWalkthrough, "gemini", "example-1", 3_000)).toBe(false);
+    expect(loadHistory(localStorage)).toHaveLength(1);
+    expect(loadHistory(localStorage)[0]).toMatchObject({
+      id: "example-1",
+      updatedAt: 2_000,
+    });
+  });
 });

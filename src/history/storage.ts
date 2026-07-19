@@ -136,6 +136,9 @@ export type HistoryActivity =
   | CompletedPracticeActivity
   | CompletedExampleActivity;
 
+/** @deprecated Use CompletedPracticeActivity. The history UI migrates in a later task. */
+export type HistoryEntry = CompletedPracticeActivity;
+
 export type StorageLike = {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -217,8 +220,11 @@ export function loadHistory(storage: StorageLike): HistoryActivity[] {
 }
 
 function upsertActivity(storage: StorageLike, activity: HistoryActivity): boolean {
-  const current = loadHistory(storage).filter((item) => item.id !== activity.id);
-  return writeActivities(storage, [...current, activity]);
+  const candidate = historyActivitySchema.safeParse(activity);
+  if (!candidate.success) return false;
+
+  const current = loadHistory(storage).filter((item) => item.id !== candidate.data.id);
+  return writeActivities(storage, [...current, candidate.data]);
 }
 
 export function savePracticeDraft(
