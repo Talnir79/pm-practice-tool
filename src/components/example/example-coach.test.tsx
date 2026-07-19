@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Question } from "@/src/questions/types";
 import { loadHistory } from "@/src/history/storage";
-import { ExampleCoach } from "./example-coach";
+import { ExampleCoach, formatRetryDuration } from "./example-coach";
 
 const question: Question = {
   id: "ps-library",
@@ -53,6 +53,14 @@ afterEach(() => {
 beforeEach(() => localStorage.clear());
 
 describe("ExampleCoach", () => {
+  it("formats retry durations with readable calendar units", () => {
+    expect(formatRetryDuration(93_784)).toBe("1 day, 2 hours, 3 minutes, 4 seconds");
+    expect(formatRetryDuration(65_880)).toBe("18 hours, 18 minutes, 0 seconds");
+    expect(formatRetryDuration(3_661)).toBe("1 hour, 1 minute, 1 second");
+    expect(formatRetryDuration(45)).toBe("45 seconds");
+    expect(formatRetryDuration(0)).toBe("0 seconds");
+  });
+
   it("requests, renders, and saves each successful complete answer", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(jsonResponse({ data: walkthrough, providerMode: "gemini" }))
@@ -168,7 +176,7 @@ describe("ExampleCoach", () => {
 
     const retry = screen.getByRole("button", { name: /regenerate answer/i });
     expect(retry).toBeDisabled();
-    expect(screen.getByText("Try again in 2s")).toBeInTheDocument();
+    expect(screen.getByText("Try again in 2 seconds")).toBeInTheDocument();
     expect(loadHistory(localStorage)).toEqual([]);
 
     await act(async () => vi.advanceTimersByTimeAsync(2_000));

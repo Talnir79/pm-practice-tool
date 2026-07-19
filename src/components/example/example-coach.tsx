@@ -29,6 +29,26 @@ interface ExampleErrorState {
   retryAt?: number;
 }
 
+export function formatRetryDuration(totalSeconds: number) {
+  const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+  const days = Math.floor(safeSeconds / 86_400);
+  const hours = Math.floor((safeSeconds % 86_400) / 3_600);
+  const minutes = Math.floor((safeSeconds % 3_600) / 60);
+  const seconds = safeSeconds % 60;
+  const units = [
+    [days, "day"],
+    [hours, "hour"],
+    [minutes, "minute"],
+    [seconds, "second"],
+  ] as const;
+  const firstVisibleUnit = units.findIndex(([value]) => value > 0);
+
+  return units
+    .slice(firstVisibleUnit < 0 ? 3 : firstVisibleUnit)
+    .map(([value, label]) => `${value} ${label}${value === 1 ? "" : "s"}`)
+    .join(", ");
+}
+
 export function ExampleCoach({ questions }: { questions: Question[] }) {
   const [mode, setMode] = useState<QuestionMode>("ps");
   const eligible = useMemo(() => questions.filter((question) => question.mode === mode), [questions, mode]);
@@ -187,7 +207,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
             <p className="eyebrow">Answer not generated</p>
             <h2>{error.kind === "daily-quota" ? "Free quota used for today" : "Gemini could not respond"}</h2>
             <p>{error.message}</p>
-            {remainingSeconds > 0 ? <strong>Try again in {remainingSeconds}s</strong> : null}
+            {remainingSeconds > 0 ? <strong>Try again in {formatRetryDuration(remainingSeconds)}</strong> : null}
           </div>
           {error.retryable ? (
             <button
