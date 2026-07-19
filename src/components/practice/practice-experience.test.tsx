@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createInterviewSession, type InterviewSession } from "@/src/interview/session";
 import { savePracticeDraft } from "@/src/history/storage";
 import type { Question, QuestionMode } from "@/src/questions/types";
@@ -30,10 +30,14 @@ function activeSession(): InterviewSession {
 
 beforeEach(() => {
   localStorage.clear();
+  vi.stubGlobal("fetch", vi.fn());
   window.history.replaceState({}, "", "/practice");
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("PracticeExperience", () => {
   it("loads an in-progress practice from the resume query", async () => {
@@ -54,5 +58,15 @@ describe("PracticeExperience", () => {
     render(<PracticeExperience questions={[question]} categories={categories} companies={[]} />);
 
     expect(screen.getByRole("button", { name: /start interview/i })).toBeInTheDocument();
+  });
+
+  it("does not request a duplicate opening turn when resuming existing messages", async () => {
+    savePracticeDraft(localStorage, activeSession(), 125, "my unfinished answer");
+    window.history.replaceState({}, "", "/practice?resume=session-1");
+
+    render(<PracticeExperience questions={[question]} categories={categories} companies={[]} />);
+
+    await screen.findByRole("heading", { name: question.prompt });
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

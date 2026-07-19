@@ -48,6 +48,7 @@ export function InterviewRoom({
 
   const updateSession = useCallback(
     (next: InterviewSession) => {
+      latestPractice.current = { ...latestPractice.current, session: next };
       setSession(next);
       onSessionChange(next);
     },
@@ -144,8 +145,8 @@ export function InterviewRoom({
       if (!response.ok) throw new Error(result.error || "Feedback could not be generated.");
       setProviderMode(result.providerMode);
       const completed = completeInterview(session, result.data, elapsedSeconds);
-      if (typeof window !== "undefined") saveCompletedPractice(window.localStorage, completed);
       updateSession(completed);
+      if (typeof window !== "undefined") saveCompletedPractice(window.localStorage, completed);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Feedback could not be generated.");
     } finally {

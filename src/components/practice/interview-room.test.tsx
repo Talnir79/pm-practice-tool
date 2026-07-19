@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Feedback } from "@/src/ai/schemas";
 import { createInterviewSession, type InterviewSession } from "@/src/interview/session";
-import { loadHistory, loadPracticeDraft } from "@/src/history/storage";
+import { HISTORY_KEY, loadHistory, loadPracticeDraft } from "@/src/history/storage";
 import type { Question } from "@/src/questions/types";
 import { InterviewRoom } from "./interview-room";
 
@@ -63,6 +63,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -92,6 +93,31 @@ describe("InterviewRoom", () => {
 
   it("replaces the draft with one completed activity after feedback", async () => {
     const user = userEvent.setup();
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockResolvedValue(jsonResponse({ data: feedback, providerMode: "gemini" }));
+    renderRoom({ initialElapsedSeconds: 20, initialDraft: "partial" });
+
+    await user.click(screen.getByRole("button", { name: /end interview/i }));
+    await screen.findByRole("button", { name: /practice another question/i });
+
+    expect(loadHistory(localStorage)).toHaveLength(1);
+    expect(loadHistory(localStorage)[0]).toMatchObject({
+      id: "session-1",
+      activityType: "practice",
+      status: "complete",
+    });
+  });
+
+  it("keeps the completed activity when pagehide fires at the completion boundary", async () => {
+    const user = userEvent.setup();
+    const originalSetItem = Storage.prototype.setItem;
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    setItem.mockImplementation(function (key, value) {
+      originalSetItem.call(this, key, value);
+      if (key === HISTORY_KEY && value.includes('"status":"complete"')) {
+        window.dispatchEvent(new Event("pagehide"));
+      }
+    });
     const fetchMock = vi.mocked(fetch);
     fetchMock.mockResolvedValue(jsonResponse({ data: feedback, providerMode: "gemini" }));
     renderRoom({ initialElapsedSeconds: 20, initialDraft: "partial" });
