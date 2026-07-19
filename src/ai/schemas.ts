@@ -1,4 +1,7 @@
 import { z } from "zod";
+import type { QuestionMode } from "@/src/questions/types";
+import { getExampleFramework } from "./example-framework";
+import { toPlainText } from "./plain-text";
 
 export const interviewPhaseSchema = z.enum([
   "opening",
@@ -13,6 +16,9 @@ export const interviewPhaseSchema = z.enum([
   "metrics",
   "logic",
   "tradeoffs",
+  "north-star",
+  "metric-tree",
+  "recommendation",
   "complete",
 ]);
 
@@ -52,23 +58,57 @@ export const exampleSectionSchema = z
   .object({
     phase: interviewPhaseSchema,
     title: z.string().trim().min(1).max(100),
-    conclusion: z.string().trim().min(1).max(800),
-    assumptions: z.array(z.string().trim().min(1).max(180)).max(4),
-    tradeoffs: z.array(z.string().trim().min(1).max(180)).max(4),
-    rationale: z.string().trim().min(1).max(500),
-    progress: z.number().int().min(0).max(100),
-    isComplete: z.boolean(),
+    conclusion: z.string().trim().min(1).max(300),
+    sectionAnswer: z.string().trim().min(40).max(1_400),
+    assumptions: z.array(z.string().trim().min(1).max(180)).min(1).max(3),
+    decisionCriteria: z.array(z.string().trim().min(1).max(180)).min(1).max(3),
+    tradeoffs: z.array(z.string().trim().min(1).max(180)).min(1).max(3),
+    rationale: z.string().trim().min(1).max(400),
   })
   .strict();
 
-export const exampleAnswerSchema = z
+export const exampleWalkthroughSchema = z
   .object({
-    answer: z.string().trim().min(1).max(700),
+    sections: z.array(exampleSectionSchema).length(7),
   })
   .strict();
+
+function normalizeExampleSection(section: ExampleSection): ExampleSection {
+  return {
+    ...section,
+    title: toPlainText(section.title),
+    conclusion: toPlainText(section.conclusion),
+    sectionAnswer: toPlainText(section.sectionAnswer),
+    assumptions: section.assumptions.map(toPlainText),
+    decisionCriteria: section.decisionCriteria.map(toPlainText),
+    tradeoffs: section.tradeoffs.map(toPlainText),
+    rationale: toPlainText(section.rationale),
+  };
+}
+
+export function validateExampleWalkthrough(mode: QuestionMode, input: unknown): ExampleWalkthrough {
+  const parsed = exampleWalkthroughSchema.parse(input);
+  const sections = parsed.sections.map(normalizeExampleSection);
+  const framework = getExampleFramework(mode);
+
+  sections.forEach((section, index) => {
+    const expected = framework[index];
+    if (section.phase !== expected.phase || section.title !== expected.title) {
+      throw new z.ZodError([
+        {
+          code: "custom",
+          path: ["sections", index],
+          message: `Section order mismatch: expected ${expected.title}.`,
+        },
+      ]);
+    }
+  });
+
+  return { sections };
+}
 
 export type InterviewPhase = z.infer<typeof interviewPhaseSchema>;
 export type InterviewerTurn = z.infer<typeof interviewerTurnSchema>;
 export type Feedback = z.infer<typeof feedbackSchema>;
 export type ExampleSection = z.infer<typeof exampleSectionSchema>;
-export type ExampleAnswer = z.infer<typeof exampleAnswerSchema>;
+export type ExampleWalkthrough = z.infer<typeof exampleWalkthroughSchema>;
