@@ -112,6 +112,10 @@ describe("HistoryList", () => {
     expect(screen.getByText("Practice · Complete")).toBeInTheDocument();
     expect(screen.getByText("Learn by Example")).toBeInTheDocument();
     expect(screen.getByText("40% complete")).toBeInTheDocument();
+    expect(screen.getAllByText("Product Sense")).toHaveLength(3);
+    expect(screen.getByText(/7 sections saved/)).toBeInTheDocument();
+    expect(screen.getByText(/1 min 15 sec/)).toBeInTheDocument();
+    expect(screen.getByText("Where would you start?")).toBeInTheDocument();
   });
 
   it("links an unfinished practice to its resume URL", async () => {

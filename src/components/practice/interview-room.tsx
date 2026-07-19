@@ -38,6 +38,7 @@ export function InterviewRoom({
   const [error, setError] = useState<string>();
   const [providerMode, setProviderMode] = useState<ProviderMode>();
   const openingStarted = useRef(false);
+  const exitRequested = useRef(false);
   const latestPractice = useRef({ session, draft, elapsedSeconds });
   const recognition = useSpeechRecognition(setDraft);
   const speech = useSpeechSynthesis();
@@ -143,6 +144,7 @@ export function InterviewRoom({
       });
       const result = (await response.json()) as ApiResult<Feedback> & { error?: string };
       if (!response.ok) throw new Error(result.error || "Feedback could not be generated.");
+      if (exitRequested.current) return;
       setProviderMode(result.providerMode);
       const completed = completeInterview(session, result.data, elapsedSeconds);
       updateSession(completed);
@@ -155,6 +157,7 @@ export function InterviewRoom({
   }
 
   function saveAndExit() {
+    exitRequested.current = true;
     savePracticeDraft(window.localStorage, session, elapsedSeconds, draft);
     onPracticeAnother();
   }

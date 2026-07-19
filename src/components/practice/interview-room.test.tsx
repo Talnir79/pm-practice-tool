@@ -32,6 +32,14 @@ function jsonResponse(body: unknown) {
   });
 }
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((next) => {
+    resolve = next;
+  });
+  return { promise, resolve };
+}
+
 function activeSession(): InterviewSession {
   return {
     ...createInterviewSession(question, "session-1", 1_000),
@@ -130,6 +138,30 @@ describe("InterviewRoom", () => {
       id: "session-1",
       activityType: "practice",
       status: "complete",
+    });
+  });
+
+  it("keeps an exited practice resumable when pending feedback resolves later", async () => {
+    const user = userEvent.setup();
+    const feedbackRequest = deferred<Response>();
+    vi.mocked(fetch).mockReturnValue(feedbackRequest.promise);
+    renderRoom({ initialElapsedSeconds: 20, initialDraft: "partial" });
+
+    await user.click(screen.getByRole("button", { name: /end interview/i }));
+    await user.click(screen.getByRole("button", { name: /save & exit/i }));
+    expect(loadPracticeDraft(localStorage, "session-1")).toBeDefined();
+
+    await act(async () => {
+      feedbackRequest.resolve(jsonResponse({ data: feedback, providerMode: "gemini" }));
+      await feedbackRequest.promise;
+      await Promise.resolve();
+    });
+
+    expect(loadHistory(localStorage)).toHaveLength(1);
+    expect(loadHistory(localStorage)[0]).toMatchObject({
+      id: "session-1",
+      activityType: "practice",
+      status: "in-progress",
     });
   });
 });

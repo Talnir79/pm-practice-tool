@@ -60,6 +60,7 @@ export function HistoryList() {
             {items.map((item) => (
               <button className={selected.id === item.id ? "history-card history-card--active" : "history-card"} key={item.id} onClick={() => { setSelectedId(item.id); setConfirmingDelete(false); }}>
                 <ActivityBadge item={item} />
+                <span className="history-card__mode">{modeLabel(item.mode)}</span>
                 <strong>{item.question.prompt}</strong>
                 <small>{activityMetadata(item)}</small>
               </button>
@@ -90,7 +91,7 @@ function activityLabel(item: HistoryActivity) {
 
 function activityMetadata(item: HistoryActivity) {
   const date = new Date(item.updatedAt).toLocaleDateString();
-  if (item.activityType === "example") return `${date} · Saved walkthrough`;
+  if (item.activityType === "example") return `${date} · 7 sections saved`;
   if (item.status === "in-progress") return `${date} · ${item.progress}% complete · ${Math.round(item.elapsedSeconds / 60)} min`;
   return `${date} · ${Math.round(item.elapsedSeconds / 60)} min · ${item.feedback.overallScore}/5`;
 }
@@ -106,7 +107,14 @@ function PracticeDraftDetail({ item }: { item: PracticeDraftActivity }) {
     <section className="history-detail">
       <p className="eyebrow">Saved practice</p><h2>{item.question.prompt}</h2>
       <div className="history-progress"><strong>{item.progress}% complete</strong><span>{item.currentPhase}</span></div>
+      <p className="history-detail__copy">{formatElapsedTime(item.elapsedSeconds)} elapsed</p>
       <p className="history-detail__copy">Your draft and interview progress are saved on this device.</p>
+      <h3>Transcript</h3>
+      <div className="history-transcript">
+        {item.messages.length ? item.messages.map((message) => (
+          <p key={message.id}><strong>{message.role === "candidate" ? "You" : "Interviewer"}</strong>{message.content}</p>
+        )) : <p>No conversation yet.</p>}
+      </div>
       <a className="button button--primary resume-practice" href={`/practice?resume=${encodeURIComponent(item.id)}`}>Resume practice →</a>
     </section>
   );
@@ -150,4 +158,12 @@ function ExampleHistoryDetail({ item }: { item: CompletedExampleActivity }) {
 
 function DetailList({ title, items }: { title: string; items: string[] }) {
   return <div className="detail-list"><strong>{title}</strong><ul>{items.map((item) => <li key={item}>{item}</li>)}</ul></div>;
+}
+
+function modeLabel(mode: HistoryActivity["mode"]) {
+  return mode === "ps" ? "Product Sense" : "Analytical Thinking";
+}
+
+function formatElapsedTime(totalSeconds: number) {
+  return `${Math.floor(totalSeconds / 60)} min ${totalSeconds % 60} sec`;
 }
