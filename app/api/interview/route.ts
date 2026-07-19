@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logAiError } from "@/src/ai/errors";
 import { getAiProvider } from "@/src/ai/provider";
 import { interviewerTurnSchema } from "@/src/ai/schemas";
 import { interviewContextSchema } from "@/src/ai/types";
@@ -9,7 +10,8 @@ export async function POST(request: Request) {
     const { provider, mode } = getAiProvider();
     const data = interviewerTurnSchema.parse(await provider.nextInterviewTurn(input));
     return NextResponse.json({ data, providerMode: mode });
-  } catch {
+  } catch (error) {
+    logAiError("interview", error);
     return NextResponse.json(
       { error: "The interviewer could not continue this turn.", retryable: true },
       { status: 400 },

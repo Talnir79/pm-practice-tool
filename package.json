@@ -12,6 +12,7 @@
     "import:questions": "node scripts/import-questions.mjs"
   },
   "dependencies": {
+    "@google/genai": "^2.12.0",
     "next": "latest",
     "openai": "latest",
     "react": "latest",

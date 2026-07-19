@@ -14,6 +14,7 @@ describe("mock AI provider", () => {
 
     expect(interviewerTurnSchema.parse(turn)).toMatchObject({
       phase: "assumptions",
+      responseType: "open",
       waitingForUser: true,
       isComplete: false,
     });
@@ -28,6 +29,7 @@ describe("mock AI provider", () => {
     });
 
     expect(turn.phase).toBe("framing");
+    expect(turn.responseType).toBe("open");
     expect(turn.message).toMatch(/frame|clarify/i);
   });
 
@@ -42,5 +44,12 @@ describe("mock AI provider", () => {
     });
 
     expect(feedbackSchema.parse(feedback).nextActions).toHaveLength(3);
+  });
+
+  it("does not substitute scripted content for a generated walkthrough", async () => {
+    await expect(provider.generateExampleWalkthrough({
+      mode: "ps",
+      question: "Design a product for libraries",
+    })).rejects.toThrow(/disabled/i);
   });
 });

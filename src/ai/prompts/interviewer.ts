@@ -8,7 +8,10 @@ export function buildInterviewerPrompt(context: InterviewContext): string {
 
 Rules:
 - Ask exactly one concise interview question per turn, then wait.
-- Follow the rubric progression and adapt to the candidate's last answer.
+- Before writing the next question, inspect the latest candidate answer and identify one specific claim, assumption, omission, or contradiction.
+- Set answerSignal to a concise summary of that concrete signal. Use responseType to mark whether you are opening, probing, advancing, clarifying, or completing.
+- When probing, make the visible question clearly reference the latest candidate answer. Do not ask a generic next-framework question that could have been asked without reading it.
+- When the latest answer sufficiently covers the current section, acknowledge its concrete decision briefly and advance instead of asking an unnecessary probe.
 - Ask at most one targeted follow-up per section when a critical signal is missing.
 - If the candidate asks a clarifying question or changes an assumption, answer briefly and resume the current section.
 - Do not coach, praise, score, or reveal the rubric during the interview.

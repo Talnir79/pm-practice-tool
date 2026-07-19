@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { providerModeLabel, type ProviderMode } from "@/src/ai/provider-mode";
 import type { Feedback, InterviewerTurn } from "@/src/ai/schemas";
 import {
   appendCandidateTurn,
@@ -14,7 +15,7 @@ import { saveSession } from "@/src/history/storage";
 import { useSpeechRecognition } from "@/src/voice/use-speech-recognition";
 import { useSpeechSynthesis } from "@/src/voice/use-speech-synthesis";
 
-type ApiResult<T> = { data: T; providerMode: "openai" | "mock" };
+type ApiResult<T> = { data: T; providerMode: ProviderMode };
 
 export function InterviewRoom({
   initialSession,
@@ -31,7 +32,7 @@ export function InterviewRoom({
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [providerMode, setProviderMode] = useState<"openai" | "mock">("mock");
+  const [providerMode, setProviderMode] = useState<ProviderMode>();
   const openingStarted = useRef(false);
   const recognition = useSpeechRecognition(setDraft);
   const speech = useSpeechSynthesis();
@@ -151,7 +152,7 @@ export function InterviewRoom({
         </div>
         <div className="mode-note">
           <span className="status-dot" />
-          {providerMode === "mock" ? "Local mock mode" : "OpenAI connected"}
+          {providerModeLabel(providerMode)}
         </div>
       </aside>
 

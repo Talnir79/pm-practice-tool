@@ -1,4 +1,6 @@
 .next/
+.worktrees/
+.superpowers/
 node_modules/
 coverage/
 .env*

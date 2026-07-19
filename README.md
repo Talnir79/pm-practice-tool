@@ -10,7 +10,7 @@ A local-first personal web app for practicing Product Sense (PS) and Analytical 
 - Concise rubric feedback: dimension scores, evidence, improvements, and 2–3 next actions
 - Learn by Example mode with section-by-section pauses, changed assumptions, and follow-up questions
 - Local browser history only; no account or database
-- Automatic deterministic mock mode when no OpenAI key is configured
+- Automatic deterministic mock fallback when no provider is explicitly selected and no OpenAI key is configured
 - 2,589 deduplicated source questions: 1,570 PS and 1,019 AT
 
 There is no authentication, payment flow, dark mode, PDF upload, Template Coach, or deployment configuration.
@@ -32,18 +32,29 @@ Open [http://localhost:3000](http://localhost:3000).
 
 The app works immediately in mock mode. Mock mode exercises the full interview UX but does not meaningfully evaluate arbitrary answers.
 
-## OpenAI configuration
+## AI provider configuration
 
-Set these server-side variables in `.env.local`:
+Set these server-side variables in `.env.local`. For Gemini, use:
 
-```bash
+```dotenv
+AI_PROVIDER=gemini
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-3.5-flash
+```
+
+For OpenAI, use:
+
+```dotenv
+AI_PROVIDER=openai
 OPENAI_API_KEY=your_key_here
 OPENAI_MODEL=gpt-5-mini
 ```
 
-`OPENAI_API_KEY` is read only by Next.js server route handlers and is never sent to the browser. `OPENAI_MODEL` is optional. The provider implementation uses the OpenAI Responses API with Zod-backed structured outputs, then validates the response again before returning it to the UI.
+`OPENAI_MODEL` is optional and defaults to `gpt-5-mini`.
 
-When `OPENAI_API_KEY` is absent, `getAiProvider()` selects the deterministic local mock provider and the interview room labels the session “Local mock mode.”
+`AI_PROVIDER` accepts `gemini`, `openai`, or `mock`. An explicit remote provider selection requires its matching API key and fails clearly when the key is missing. If `AI_PROVIDER` is absent, the legacy behavior remains: OpenAI is used when `OPENAI_API_KEY` exists; otherwise, the deterministic local mock provider is used.
+
+Both remote providers run only in Next.js server route handlers, and API keys are never returned to the browser. Gemini output and OpenAI output are both validated with the existing Zod schemas before returning to the UI.
 
 ## Question data and refresh behavior
 

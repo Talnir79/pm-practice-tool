@@ -273,12 +273,23 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 .example-section > span { color: var(--accent); font-family: var(--font-display); font-size: 22px; }
 .example-section h2 { font-family: var(--font-body); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.45; }
 .detail-list { display: grid; grid-template-columns: 110px 1fr; margin: 18px 0; }
+.example-answer { background: var(--accent-soft); border-radius: var(--radius-sm); margin: 22px 0; padding: 20px; }
+.example-answer strong { color: var(--accent-dark); display: block; font-size: 11px; letter-spacing: 0.08em; margin-bottom: 8px; text-transform: uppercase; }
+.example-answer p { line-height: 1.7; margin: 0; }
 .detail-list strong, .rationale strong { color: var(--muted); font-size: 11px; text-transform: uppercase; }
 .detail-list ul { margin: 0; padding-left: 20px; }
 .detail-list li { margin-bottom: 7px; }
 .rationale { background: var(--accent-soft); border-radius: var(--radius-sm); padding: 16px; }
 .rationale p { line-height: 1.55; margin: 5px 0 0; }
-.example-start { margin-top: 24px; }
+.example-loading, .example-error { align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); display: flex; gap: 18px; justify-content: space-between; margin-top: 28px; padding: 24px 28px; }
+.example-loading { justify-content: flex-start; }
+.example-loading .status-dot { flex: 0 0 auto; height: 12px; width: 12px; }
+.example-loading h2, .example-error h2 { font-size: 28px; margin: 0 0 5px; }
+.example-loading p, .example-error p { color: var(--muted); line-height: 1.55; margin: 0; }
+.example-error { background: #fff7f2; border-color: #efc4ad; }
+.example-error .eyebrow { color: var(--danger); margin-bottom: 6px; }
+.example-error strong { color: var(--danger); display: block; font-size: 12px; margin-top: 10px; }
+.example-error .button { flex: 0 0 auto; }
 .example-controls { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); margin-top: 24px; padding: 28px; }
 .example-controls > h2 { font-size: 34px; margin-bottom: 6px; }
 .example-controls > p { color: var(--muted); }
@@ -332,6 +343,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
   .interview-room { padding: 34px 24px 90px; }
   .example-control-grid { grid-template-columns: 1fr 1fr; }
   .example-control-grid > button { grid-column: 1 / -1; }
+  .example-error { align-items: stretch; flex-direction: column; }
   .history-layout { grid-template-columns: 1fr; }
 }
 

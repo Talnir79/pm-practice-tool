@@ -1,79 +1,108 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import type { ExampleAnswer, ExampleSection } from "@/src/ai/schemas";
+import { useEffect, useMemo, useState } from "react";
+import { providerModeLabel, type ProviderMode } from "@/src/ai/provider-mode";
+import type { ExampleWalkthrough } from "@/src/ai/schemas";
 import type { Question, QuestionMode } from "@/src/questions/types";
 
-type ApiResponse<T> = { data: T; providerMode: "openai" | "mock"; error?: string };
+type ExampleErrorKind =
+  | "validation"
+  | "generic"
+  | "quota"
+  | "daily-quota"
+  | "free-tier-unavailable";
+
+type ApiResponse<T> = {
+  data?: T;
+  providerMode?: ProviderMode;
+  error?: string;
+  errorKind?: ExampleErrorKind;
+  retryable?: boolean;
+  retryAt?: number;
+};
+
+interface ExampleErrorState {
+  message: string;
+  kind: ExampleErrorKind;
+  retryable: boolean;
+  retryAt?: number;
+}
 
 export function ExampleCoach({ questions }: { questions: Question[] }) {
   const [mode, setMode] = useState<QuestionMode>("ps");
   const eligible = useMemo(() => questions.filter((question) => question.mode === mode), [questions, mode]);
   const [selectedId, setSelectedId] = useState("");
   const [activeQuestion, setActiveQuestion] = useState<Question>();
-  const [sections, setSections] = useState<ExampleSection[]>([]);
-  const [assumption, setAssumption] = useState("");
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [walkthrough, setWalkthrough] = useState<ExampleWalkthrough>();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<ExampleErrorState>();
+  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [providerMode, setProviderMode] = useState<ProviderMode>();
 
   const selected = eligible.find((item) => item.id === selectedId) ?? eligible[0];
 
-  async function nextSection(changedAssumption?: string) {
-    if (!activeQuestion) return;
+  useEffect(() => {
+    const retryAt = error?.retryAt;
+    if (!retryAt || remainingSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      setRemainingSeconds(Math.max(0, Math.ceil((retryAt - Date.now()) / 1_000)));
+    }, 1_000);
+    return () => window.clearInterval(timer);
+  }, [error?.retryAt, remainingSeconds]);
+
+  async function generateWalkthrough(target: Question) {
     setBusy(true);
     setError(undefined);
+    setRemainingSeconds(0);
     try {
       const response = await fetch("/api/example", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "next",
-          mode: activeQuestion.mode,
-          question: activeQuestion.prompt,
-          sectionIndex: sections.length,
-          ...(changedAssumption ? { changedAssumption } : {}),
+          action: "generate",
+          mode: target.mode,
+          question: target.prompt,
         }),
       });
-      const result = (await response.json()) as ApiResponse<ExampleSection>;
-      if (!response.ok) throw new Error(result.error || "The example could not continue.");
-      setSections((current) => [...current, result.data]);
-      setAssumption("");
-      setAnswer("");
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "The example could not continue.");
+      const result = (await response.json()) as ApiResponse<ExampleWalkthrough>;
+      if (!response.ok || !result.data) {
+        const retryAt = typeof result.retryAt === "number" ? result.retryAt : undefined;
+        setError({
+          message: result.error || "Gemini could not generate this answer. Please try again.",
+          kind: result.errorKind || "generic",
+          retryable: result.retryable ?? true,
+          ...(retryAt ? { retryAt } : {}),
+        });
+        setRemainingSeconds(retryAt ? Math.max(0, Math.ceil((retryAt - Date.now()) / 1_000)) : 0);
+        return;
+      }
+      setProviderMode(result.providerMode);
+      setWalkthrough(result.data);
+    } catch {
+      setError({
+        message: "Gemini could not generate this answer. Please check your connection and try again.",
+        kind: "generic",
+        retryable: true,
+      });
     } finally {
       setBusy(false);
     }
   }
 
-  async function askQuestion() {
-    const current = sections.at(-1);
-    if (!activeQuestion || !current || !question.trim()) return;
-    setBusy(true);
+  function startWalkthrough() {
+    if (!selected) return;
+    setActiveQuestion(selected);
+    setWalkthrough(undefined);
+    setProviderMode(undefined);
+    void generateWalkthrough(selected);
+  }
+
+  function chooseAnotherQuestion() {
+    setActiveQuestion(undefined);
+    setWalkthrough(undefined);
     setError(undefined);
-    try {
-      const response = await fetch("/api/example", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "question",
-          mode: activeQuestion.mode,
-          question: activeQuestion.prompt,
-          currentSection: JSON.stringify(current),
-          userQuestion: question,
-        }),
-      });
-      const result = (await response.json()) as ApiResponse<ExampleAnswer>;
-      if (!response.ok) throw new Error(result.error || "The coach could not answer.");
-      setAnswer(result.data.answer);
-      setQuestion("");
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "The coach could not answer.");
-    } finally {
-      setBusy(false);
-    }
+    setRemainingSeconds(0);
+    setProviderMode(undefined);
   }
 
   if (!activeQuestion) {
@@ -81,8 +110,8 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
       <main className="practice-page">
         <section className="setup-card example-setup">
           <p className="eyebrow">Learn by example</p>
-          <h1>Watch a strong answer unfold one section at a time.</h1>
-          <p>Pause, change an assumption, or ask why the Copilot made a choice.</p>
+          <h1>Study one complete senior PM answer.</h1>
+          <p>See every decision in order, from framing through recommendation and risks.</p>
           <div className="mode-picker">
             {(["ps", "at"] as const).map((option) => (
               <button
@@ -103,7 +132,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
           </label>
           <button
             className="button button--primary"
-            onClick={() => { setActiveQuestion(selected); setSections([]); }}
+            onClick={startWalkthrough}
           >
             Start guided answer →
           </button>
@@ -112,55 +141,63 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
     );
   }
 
-  const current = sections.at(-1);
   return (
     <main className="example-page">
       <header className="example-header">
-        <button className="back-link" onClick={() => setActiveQuestion(undefined)}>← Choose another question</button>
+        <button className="back-link" onClick={chooseAnotherQuestion}>← Choose another question</button>
         <p className="eyebrow">{activeQuestion.mode === "ps" ? "Product Sense" : "Analytical Thinking"} example</p>
         <h1>{activeQuestion.prompt}</h1>
+        <p className="mode-note"><span className="status-dot" />{providerModeLabel(providerMode)}</p>
       </header>
 
-      <div className="example-sections">
-        {sections.map((section, index) => (
-          <article className="example-section" key={`${section.phase}-${index}`}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <div>
-              <p className="eyebrow">{section.title}</p>
-              <h2>{section.conclusion}</h2>
-              {section.assumptions.length ? <DetailList title="Assumptions" items={section.assumptions} /> : null}
-              {section.tradeoffs.length ? <DetailList title="Tradeoffs" items={section.tradeoffs} /> : null}
-              <div className="rationale"><strong>Rationale</strong><p>{section.rationale}</p></div>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      {!current ? (
-        <button className="button button--primary example-start" onClick={() => nextSection()} disabled={busy}>
-          Show the opening section →
-        </button>
-      ) : (
-        <section className="example-controls">
-          <h2>Pause here</h2>
-          <p>Continue when the reasoning feels clear, or challenge an assumption.</p>
-          <div className="example-control-grid">
-            {!current.isComplete ? (
-              <button className="button button--primary" onClick={() => nextSection()} disabled={busy}>Continue →</button>
-            ) : null}
-            <div>
-              <label>Change an assumption<input value={assumption} onChange={(event) => setAssumption(event.target.value)} placeholder="e.g. Focus on emerging markets" /></label>
-              <button className="button button--ghost" onClick={() => nextSection(assumption)} disabled={!assumption.trim() || busy}>Apply and continue</button>
-            </div>
-            <div>
-              <label>Ask the Copilot<input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Why choose this segment?" /></label>
-              <button className="button button--ghost" onClick={askQuestion} disabled={!question.trim() || busy}>Ask why</button>
-            </div>
+      {busy ? (
+        <section className="example-loading" aria-live="polite">
+          <span className="status-dot" />
+          <div>
+            <h2>Generating your complete answer…</h2>
+            <p>Gemini is connecting all seven sections into one consistent response.</p>
           </div>
-          {answer ? <div className="coach-answer"><strong>Copilot</strong><p>{answer}</p></div> : null}
         </section>
-      )}
-      {error ? <p className="inline-alert inline-alert--error" role="alert">{error}</p> : null}
+      ) : null}
+
+      {walkthrough ? (
+        <div className="example-sections">
+          {walkthrough.sections.map((section, index) => (
+            <article className="example-section" key={`${section.phase}-${index}`}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <p className="eyebrow">{section.title}</p>
+                <h2>{section.conclusion}</h2>
+                <div className="example-answer"><strong>Model answer</strong><p>{section.sectionAnswer}</p></div>
+                {section.assumptions.length ? <DetailList title="Assumptions" items={section.assumptions} /> : null}
+                {section.decisionCriteria.length ? <DetailList title="Decision criteria" items={section.decisionCriteria} /> : null}
+                {section.tradeoffs.length ? <DetailList title="Tradeoffs" items={section.tradeoffs} /> : null}
+                <div className="rationale"><strong>Rationale</strong><p>{section.rationale}</p></div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : null}
+
+      {error ? (
+        <section className="example-error" role="alert">
+          <div>
+            <p className="eyebrow">Answer not generated</p>
+            <h2>{error.kind === "daily-quota" ? "Free quota used for today" : "Gemini could not respond"}</h2>
+            <p>{error.message}</p>
+            {remainingSeconds > 0 ? <strong>Try again in {remainingSeconds}s</strong> : null}
+          </div>
+          {error.retryable ? (
+            <button
+              className="button button--primary"
+              disabled={busy || remainingSeconds > 0}
+              onClick={() => void generateWalkthrough(activeQuestion)}
+            >
+              Regenerate answer
+            </button>
+          ) : null}
+        </section>
+      ) : null}
     </main>
   );
 }
