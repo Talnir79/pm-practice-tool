@@ -1,0 +1,139 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Question } from "@/src/questions/types";
+import { ExampleCoach } from "./example-coach";
+
+const question: Question = {
+  id: "ps-library",
+  prompt: "Design a product for libraries",
+  mode: "ps",
+  category: "Design a product",
+  sourceCategory: "Product Sense",
+  company: "Example",
+  sourceUrl: "https://example.test/questions",
+};
+
+const sectionDetails = {
+  conclusion: "Prioritize one clear choice and carry it through the answer.",
+  sectionAnswer:
+    "I would prioritize university students who conduct research every week, then keep that segment and its discovery problem consistent through the solution, release, and measurement choices.",
+  assumptions: ["The interviewer accepts a university-focused first market."],
+  decisionCriteria: ["Frequency of need", "Severity of friction"],
+  tradeoffs: ["Depth of need over broad initial reach"],
+  rationale: "The choice is concrete, testable, and connected to a repeated user problem.",
+};
+
+const walkthrough = {
+  sections: [
+    { phase: "framing", title: "Framing and game plan" },
+    { phase: "motivation", title: "Product motivation" },
+    { phase: "segmentation", title: "User segmentation" },
+    { phase: "problem", title: "Prioritized problem" },
+    { phase: "solution", title: "Solutions and prioritization" },
+    { phase: "v1", title: "Version one" },
+    { phase: "metrics", title: "Success metrics and risks" },
+  ].map((section) => ({ ...section, ...sectionDetails })),
+};
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("ExampleCoach", () => {
+  it("requests and renders the complete answer without Continue", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({ data: walkthrough, providerMode: "gemini" }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<ExampleCoach questions={[question]} />);
+
+    await user.click(screen.getByRole("button", { name: /start guided answer/i }));
+
+    expect(await screen.findByText("Success metrics and risks")).toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(7);
+    expect(screen.getAllByText("Model answer")).toHaveLength(7);
+    expect(screen.getAllByText("Assumptions")).toHaveLength(7);
+    expect(screen.getAllByText("Decision criteria")).toHaveLength(7);
+    expect(screen.getAllByText("Tradeoffs")).toHaveLength(7);
+    expect(screen.getAllByText("Rationale")).toHaveLength(7);
+    expect(screen.queryByRole("button", { name: /continue/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/ask the copilot/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/change an assumption/i)).not.toBeInTheDocument();
+    expect(screen.getByText("Gemini Free tier connected")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const requestBody = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(requestBody).toEqual({
+      action: "generate",
+      mode: "ps",
+      question: "Design a product for libraries",
+    });
+  });
+
+  it("shows a loading state while the complete answer is generated", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
+    const user = userEvent.setup();
+    render(<ExampleCoach questions={[question]} />);
+
+    await user.click(screen.getByRole("button", { name: /start guided answer/i }));
+
+    expect(screen.getByText(/generating your complete answer/i)).toBeInTheDocument();
+  });
+
+  it("keeps the question and allows a manual retry after an API failure", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({
+        error: "Gemini could not generate this answer. Please try again.",
+        errorKind: "generic",
+        retryable: true,
+      }, 502))
+      .mockResolvedValueOnce(jsonResponse({ data: walkthrough, providerMode: "gemini" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<ExampleCoach questions={[question]} />);
+
+    await user.click(screen.getByRole("button", { name: /start guided answer/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Gemini could not generate");
+    expect(screen.getByRole("heading", { name: question.prompt })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /regenerate answer/i }));
+    expect(await screen.findByText("Success metrics and risks")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts down locally before enabling a quota retry", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-19T12:00:00.000Z"));
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({
+      error: "Gemini's free quota is temporarily unavailable. Try again when the timer ends.",
+      errorKind: "quota",
+      retryable: true,
+      retryAt: Date.now() + 2_000,
+    }, 429));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ExampleCoach questions={[question]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /start guided answer/i }));
+    await act(async () => Promise.resolve());
+    await act(async () => Promise.resolve());
+
+    const retry = screen.getByRole("button", { name: /regenerate answer/i });
+    expect(retry).toBeDisabled();
+    expect(screen.getByText("Try again in 2s")).toBeInTheDocument();
+
+    await act(async () => vi.advanceTimersByTimeAsync(2_000));
+    expect(retry).toBeEnabled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
