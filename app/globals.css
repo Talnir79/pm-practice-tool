@@ -310,15 +310,28 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 .empty-state h2 { font-size: 36px; margin: 16px 0 8px; }
 .empty-state p { color: var(--muted); }
 .empty-state .button { margin-top: 16px; }
+.empty-state__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .history-layout { display: grid; gap: 22px; grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr); }
 .history-list { display: grid; gap: 10px; }
 .history-card { background: rgba(255, 253, 249, 0.58); border: 1px solid var(--line); border-radius: var(--radius-md); cursor: pointer; display: grid; gap: 8px; padding: 18px; text-align: left; }
 .history-card:hover, .history-card--active { background: white; border-color: var(--accent); }
-.history-card > span { color: var(--accent); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.activity-badge { color: var(--accent); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.activity-badge--practice-in-progress { color: var(--mint-ink); }
+.activity-badge--example-complete { color: var(--accent-dark); }
 .history-card > strong { line-height: 1.4; }
 .history-card > small { color: var(--muted); }
-.history-detail { background: var(--surface); border: 1px solid white; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 32px; }
+.history-detail-panel { background: var(--surface); border: 1px solid white; border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
+.history-detail { padding: 32px; }
 .history-detail h2 { font-size: 36px; }
+.history-detail__copy { color: var(--muted); line-height: 1.6; }
+.history-detail-actions { border-top: 1px solid var(--line); padding: 16px 32px; }
+.history-delete, .delete-confirm button { background: transparent; border: 0; cursor: pointer; font-weight: 800; }
+.history-delete, .delete-confirm button:first-of-type { color: var(--danger); }
+.delete-confirm { align-items: center; display: flex; flex-wrap: wrap; font-size: 12px; gap: 10px; }
+.history-progress { align-items: baseline; background: var(--mint); border-radius: var(--radius-sm); color: var(--mint-ink); display: flex; gap: 10px; padding: 16px; }
+.history-progress strong { font-family: var(--font-display); font-size: 28px; }
+.history-progress span { font-size: 12px; text-transform: capitalize; }
+.resume-practice { margin-top: 10px; }
 .history-score { align-items: baseline; background: var(--accent-soft); border-radius: var(--radius-sm); display: flex; gap: 8px; padding: 16px; }
 .history-score strong { color: var(--accent-dark); font-family: var(--font-display); font-size: 32px; }
 .history-score span { color: var(--muted); font-size: 11px; text-transform: uppercase; }
@@ -326,6 +339,10 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 .mini-dimensions div { align-items: center; border-bottom: 1px solid var(--line); display: flex; font-size: 12px; justify-content: space-between; padding: 12px 4px; }
 .history-transcript { display: grid; gap: 8px; max-height: 400px; overflow: auto; }
 .history-transcript p { background: var(--paper); border-radius: var(--radius-sm); display: grid; font-size: 12px; gap: 5px; line-height: 1.5; margin: 0; padding: 12px; }
+.saved-example-sections { display: grid; gap: 14px; margin-top: 24px; }
+.saved-example-section { background: rgba(255, 253, 249, 0.76); border: 1px solid var(--line); border-radius: var(--radius-md); display: grid; gap: 16px; grid-template-columns: 32px 1fr; padding: 20px; }
+.saved-example-section > span { color: var(--accent); font-family: var(--font-display); font-size: 19px; }
+.saved-example-section h3 { font-family: var(--font-body); font-size: 18px; line-height: 1.45; }
 
 @media (max-width: 900px) {
   .site-header { padding: 0 22px; }
@@ -385,6 +402,9 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
   .example-control-grid { grid-template-columns: 1fr; }
   .example-control-grid > button { grid-column: auto; }
   .mini-dimensions { grid-template-columns: 1fr; }
+  .history-detail, .history-detail-actions { padding-left: 18px; padding-right: 18px; }
+  .saved-example-section { grid-template-columns: 1fr; }
+  .empty-state__actions { align-items: stretch; flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {
