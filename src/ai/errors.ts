@@ -12,14 +12,20 @@ function safeMessage(message: string) {
 
 export function aiErrorDetails(error: unknown) {
   const record = typeof error === "object" && error !== null ? (error as ErrorRecord) : {};
+  const name = error instanceof Error
+    ? error.name
+    : typeof record.name === "string" ? record.name : "UnknownError";
+  const message = error instanceof Error
+    ? error.message
+    : typeof record.message === "string" ? record.message : "Unknown AI provider error";
   return {
-    name: error instanceof Error ? safeText(error.name, 80) : "UnknownError",
-    message: error instanceof Error ? safeMessage(error.message) : "Unknown AI provider error",
+    name: safeText(name, 80),
+    message: safeMessage(message),
     ...(typeof record.status === "number" ? { status: record.status } : {}),
     ...(typeof record.code === "string" ? { code: safeText(record.code, 80) } : {}),
   };
 }
 
 export function logAiError(scope: string, error: unknown) {
-  console.error(`[AI:${scope}] request failed`, aiErrorDetails(error));
+  console.error(`[AI:${scope}] request failed ${JSON.stringify(aiErrorDetails(error))}`);
 }

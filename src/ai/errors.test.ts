@@ -31,4 +31,16 @@ describe("AI error diagnostics", () => {
     expect(details.code).toMatch(/^\[REDACTED\]/);
     expect(details.code?.length).toBeLessThanOrEqual(80);
   });
+
+  it("keeps safe fields from provider errors that are plain objects", () => {
+    expect(aiErrorDetails({
+      name: "ApiError",
+      message: "Invalid structured output schema",
+      status: 400,
+    })).toEqual({
+      name: "ApiError",
+      message: "Invalid structured output schema",
+      status: 400,
+    });
+  });
 });

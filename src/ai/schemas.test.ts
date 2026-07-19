@@ -98,6 +98,16 @@ describe("AI contracts", () => {
     expect(() => validateExampleWalkthrough("ps", { sections: outOfOrder })).toThrow(/section order/i);
   });
 
+  it("uses the canonical framework title when the model paraphrases a heading", () => {
+    const paraphrased = productSenseSections.map((section, index) =>
+      index === 0 ? { ...section, title: "Framing" } : section,
+    );
+
+    const parsed = validateExampleWalkthrough("ps", { sections: paraphrased });
+
+    expect(parsed.sections[0].title).toBe("Framing and game plan");
+  });
+
   it("normalizes model Markdown before exposing walkthrough text", () => {
     const withMarkdown = productSenseSections.map((section, index) =>
       index === 0

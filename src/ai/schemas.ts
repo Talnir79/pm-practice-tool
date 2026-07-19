@@ -88,20 +88,20 @@ function normalizeExampleSection(section: ExampleSection): ExampleSection {
 
 export function validateExampleWalkthrough(mode: QuestionMode, input: unknown): ExampleWalkthrough {
   const parsed = exampleWalkthroughSchema.parse(input);
-  const sections = parsed.sections.map(normalizeExampleSection);
   const framework = getExampleFramework(mode);
-
-  sections.forEach((section, index) => {
+  const sections = parsed.sections.map((rawSection, index) => {
+    const section = normalizeExampleSection(rawSection);
     const expected = framework[index];
-    if (section.phase !== expected.phase || section.title !== expected.title) {
+    if (section.phase !== expected.phase) {
       throw new z.ZodError([
         {
           code: "custom",
           path: ["sections", index],
-          message: `Section order mismatch: expected ${expected.title}.`,
+          message: `Section order mismatch: expected phase ${expected.phase}.`,
         },
       ]);
     }
+    return { ...section, title: expected.title };
   });
 
   return { sections };
