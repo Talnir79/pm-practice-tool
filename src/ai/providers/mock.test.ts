@@ -45,4 +45,11 @@ describe("mock AI provider", () => {
 
     expect(feedbackSchema.parse(feedback).nextActions).toHaveLength(3);
   });
+
+  it("does not substitute scripted content for a generated walkthrough", async () => {
+    await expect(provider.generateExampleWalkthrough({
+      mode: "ps",
+      question: "Design a product for libraries",
+    })).rejects.toThrow(/disabled/i);
+  });
 });

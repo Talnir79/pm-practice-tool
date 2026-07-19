@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { getAiProvider } from "./provider";
 import { providerModeLabel } from "./provider-mode";
 
-const names = ["AI_PROVIDER", "GEMINI_API_KEY", "OPENAI_API_KEY"] as const;
+const names = ["AI_PROVIDER", "GEMINI_API_KEY", "OPENAI_API_KEY", "GEMINI_MODEL"] as const;
 const original = Object.fromEntries(names.map((name) => [name, process.env[name]]));
 
 afterEach(() => {
@@ -15,53 +15,44 @@ afterEach(() => {
 });
 
 describe("AI provider selection", () => {
-  it("selects Gemini explicitly", () => {
+  it("selects Gemini with a free-tier key", () => {
     process.env.AI_PROVIDER = "gemini";
     process.env.GEMINI_API_KEY = "test-gemini-key";
     process.env.OPENAI_API_KEY = "test-openai-key";
     expect(getAiProvider().mode).toBe("gemini");
   });
 
-  it("selects OpenAI explicitly", () => {
+  it("rejects OpenAI to prevent paid calls", () => {
     process.env.AI_PROVIDER = "openai";
     process.env.OPENAI_API_KEY = "test-openai-key";
-    expect(getAiProvider().mode).toBe("openai");
+    expect(() => getAiProvider()).toThrow("Gemini Free tier only");
   });
 
-  it("selects mock explicitly", () => {
+  it("rejects mock instead of returning scripted content", () => {
     process.env.AI_PROVIDER = "mock";
-    expect(getAiProvider().mode).toBe("mock");
+    expect(() => getAiProvider()).toThrow("Gemini Free tier only");
   });
 
-  it("preserves OpenAI then mock fallback when selection is absent", () => {
+  it("defaults to Gemini and never falls back to OpenAI or mock", () => {
     delete process.env.AI_PROVIDER;
+    process.env.GEMINI_API_KEY = "test-gemini-key";
     process.env.OPENAI_API_KEY = "test-openai-key";
-    expect(getAiProvider().mode).toBe("openai");
-    delete process.env.OPENAI_API_KEY;
-    expect(getAiProvider().mode).toBe("mock");
+    expect(getAiProvider().mode).toBe("gemini");
   });
 
-  it("rejects an explicitly selected provider without its key", () => {
-    process.env.AI_PROVIDER = "gemini";
+  it("requires a Gemini key even when another key exists", () => {
     delete process.env.GEMINI_API_KEY;
+    process.env.OPENAI_API_KEY = "test-openai-key";
     expect(() => getAiProvider()).toThrow("GEMINI_API_KEY");
-  });
-
-  it("rejects explicitly selected OpenAI without its key", () => {
-    process.env.AI_PROVIDER = "openai";
-    delete process.env.OPENAI_API_KEY;
-    expect(() => getAiProvider()).toThrow("OPENAI_API_KEY");
   });
 
   it("rejects an unknown provider", () => {
     process.env.AI_PROVIDER = "unknown";
-    expect(() => getAiProvider()).toThrow("Unsupported AI_PROVIDER");
+    expect(() => getAiProvider()).toThrow("Gemini Free tier only");
   });
 
-  it("labels each provider clearly", () => {
-    expect(providerModeLabel("gemini")).toBe("Gemini connected");
-    expect(providerModeLabel("openai")).toBe("OpenAI connected");
-    expect(providerModeLabel("mock")).toBe("Demo mode — scripted prompts");
+  it("labels the free provider clearly", () => {
+    expect(providerModeLabel("gemini")).toBe("Gemini Free tier connected");
   });
 
   it("shows a neutral status until the provider is known", () => {

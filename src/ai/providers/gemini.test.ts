@@ -30,19 +30,26 @@ const validFeedback = {
   nextActions: ["Define one north-star metric", "Name one guardrail"],
 };
 
-const validExampleSection = {
-  phase: "assumptions",
-  title: "Clarify the setting",
-  conclusion: "Focus on university libraries first.",
-  assumptions: ["Students need faster discovery"],
+const sectionDetails = {
+  conclusion: "Make one concrete decision and connect it to the answer's goal.",
+  sectionAnswer:
+    "I would make one concrete decision, state the assumption behind it, and connect that choice to the segment, problem, and goal already established so the complete interview answer remains coherent.",
+  assumptions: ["The interviewer accepts a focused initial market."],
+  decisionCriteria: ["Frequency of the research need", "Ease of observing the workflow"],
   tradeoffs: ["Depth over broad initial reach"],
   rationale: "A narrow segment makes the first release testable.",
-  progress: 20,
-  isComplete: false,
 };
 
-const validExampleAnswer = {
-  answer: "This segment has frequent, observable research needs.",
+const validExampleWalkthrough = {
+  sections: [
+    { phase: "framing", title: "Framing and game plan" },
+    { phase: "motivation", title: "Product motivation" },
+    { phase: "segmentation", title: "User segmentation" },
+    { phase: "problem", title: "Prioritized problem" },
+    { phase: "solution", title: "Solutions and prioritization" },
+    { phase: "v1", title: "Version one" },
+    { phase: "metrics", title: "Success metrics and risks" },
+  ].map((section) => ({ ...section, ...sectionDetails })),
 };
 
 type JsonSchema = Record<string, unknown>;
@@ -102,38 +109,31 @@ const operationCases: Array<{
     },
   },
   {
-    name: "example sections",
-    response: validExampleSection,
+    name: "complete example walkthroughs",
+    response: validExampleWalkthrough,
     run: (provider) =>
-      provider.nextExampleSection({
+      provider.generateExampleWalkthrough({
         mode: "ps",
         question: "Design a product for libraries",
-        sectionIndex: 0,
       }),
     expectedSchema: {
       type: "object",
       properties: {
-        title: { type: "string" },
-        assumptions: { type: "array", maxItems: 4, items: { type: "string" } },
-        progress: { type: "integer", minimum: 0, maximum: 100 },
+        sections: {
+          type: "array",
+          minItems: 7,
+          maxItems: 7,
+          items: {
+            type: "object",
+            properties: {
+              sectionAnswer: { type: "string" },
+              assumptions: { type: "array", minItems: 1, maxItems: 3 },
+              decisionCriteria: { type: "array", minItems: 1, maxItems: 3 },
+            },
+          },
+        },
       },
-      required: expect.arrayContaining(["phase", "title", "assumptions", "rationale"]),
-    },
-  },
-  {
-    name: "example follow-up answers",
-    response: validExampleAnswer,
-    run: (provider) =>
-      provider.answerExampleQuestion({
-        mode: "ps",
-        question: "Design a product for libraries",
-        currentSection: JSON.stringify(validExampleSection),
-        userQuestion: "Why this segment?",
-      }),
-    expectedSchema: {
-      type: "object",
-      properties: { answer: { type: "string" } },
-      required: ["answer"],
+      required: ["sections"],
       additionalProperties: false,
     },
   },

@@ -1,10 +1,10 @@
 import { GoogleGenAI, type GenerateContentParameters } from "@google/genai";
 import { z, type ZodType } from "zod";
 import {
-  exampleAnswerSchema,
-  exampleSectionSchema,
+  exampleWalkthroughSchema,
   feedbackSchema,
   interviewerTurnSchema,
+  validateExampleWalkthrough,
 } from "../schemas";
 import type { AiProvider } from "../types";
 import { buildInterviewerPrompt } from "../prompts/interviewer";
@@ -117,15 +117,13 @@ export function createGeminiProvider(
     generateFeedback(context) {
       return structured(buildFeedbackPrompt(context), context, feedbackSchema);
     },
-    nextExampleSection(input) {
-      return structured(buildExamplePrompt(input.mode), input, exampleSectionSchema);
-    },
-    answerExampleQuestion(input) {
-      return structured(
-        `${buildExamplePrompt(input.mode)} Answer the user's question about the current example in under 120 words.`,
+    async generateExampleWalkthrough(input) {
+      const response = await structured(
+        buildExamplePrompt(input.mode),
         input,
-        exampleAnswerSchema,
+        exampleWalkthroughSchema,
       );
+      return validateExampleWalkthrough(input.mode, response);
     },
   };
 }

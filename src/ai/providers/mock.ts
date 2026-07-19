@@ -1,7 +1,7 @@
 import { AT_RUBRIC } from "@/src/rubrics/analytical-thinking";
 import { PS_RUBRIC } from "@/src/rubrics/product-sense";
 import type { AiProvider, InterviewContext } from "../types";
-import type { ExampleSection, InterviewerTurn } from "../schemas";
+import type { InterviewerTurn } from "../schemas";
 
 const psTurns: Array<Pick<InterviewerTurn, "phase" | "message">> = [
   { phase: "assumptions", message: "Before we begin, what assumptions would you make, and what game plan will you use?" },
@@ -93,29 +93,8 @@ export function createMockProvider(): AiProvider {
       };
     },
 
-    async nextExampleSection(input) {
-      const turns = getTurns(input.mode);
-      const index = Math.min(input.sectionIndex, turns.length - 1);
-      const turn = turns[index];
-      const assumption = input.changedAssumption
-        ? `Updated assumption: ${input.changedAssumption}`
-        : "Assume a focused first market and the company's existing distribution.";
-      return {
-        phase: turn.phase,
-        title: turn.phase.replace(/\b\w/g, (letter) => letter.toUpperCase()),
-        conclusion: `For “${input.question},” I would make one explicit choice in this section and connect it to the product mission.`,
-        assumptions: [assumption],
-        tradeoffs: ["Breadth of opportunity versus depth of the selected need"],
-        rationale: "This keeps the answer focused while preserving room to adapt after interviewer feedback.",
-        progress: Math.round(((index + 1) / turns.length) * 100),
-        isComplete: index === turns.length - 1,
-      } satisfies ExampleSection;
-    },
-
-    async answerExampleQuestion(input) {
-      return {
-        answer: `I chose that direction because it creates the clearest link between the user need and the product goal. For “${input.userQuestion},” a strong alternative would be valid if it improved that link without adding unnecessary scope.`,
-      };
+    async generateExampleWalkthrough() {
+      throw new Error("Mock example generation is disabled.");
     },
   };
 }
