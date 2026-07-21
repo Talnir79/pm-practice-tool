@@ -140,6 +140,76 @@ const operationCases: Array<{
 ];
 
 describe("Gemini AI provider", () => {
+  it("retries the primary model once after a transient availability error", async () => {
+    const generate = vi.fn<GeminiGenerate>()
+      .mockRejectedValueOnce(Object.assign(new Error("UNAVAILABLE"), { status: 503 }))
+      .mockResolvedValueOnce(JSON.stringify(validTurn));
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const provider = createGeminiProvider("test-key", {
+      model: "gemini-primary",
+      fallbackModel: "gemini-fallback",
+      retryDelayMs: 1_000,
+      sleep,
+      generate,
+    });
+
+    await provider.nextInterviewTurn({
+      mode: "ps",
+      question: "Design a library product",
+      transcript: [],
+    });
+
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect(generate.mock.calls.map(([request]) => request.model)).toEqual([
+      "gemini-primary",
+      "gemini-primary",
+    ]);
+    expect(sleep).toHaveBeenCalledWith(1_000);
+  });
+
+  it("uses the free-tier fallback after two transient primary failures", async () => {
+    const unavailable = () => Object.assign(new Error("UNAVAILABLE"), { status: 503 });
+    const generate = vi.fn<GeminiGenerate>()
+      .mockRejectedValueOnce(unavailable())
+      .mockRejectedValueOnce(unavailable())
+      .mockResolvedValueOnce(JSON.stringify(validTurn));
+    const provider = createGeminiProvider("test-key", {
+      model: "gemini-primary",
+      fallbackModel: "gemini-3.1-flash-lite",
+      retryDelayMs: 0,
+      sleep: vi.fn().mockResolvedValue(undefined),
+      generate,
+    });
+
+    await provider.nextInterviewTurn({
+      mode: "ps",
+      question: "Design a library product",
+      transcript: [],
+    });
+
+    expect(generate.mock.calls.map(([request]) => request.model)).toEqual([
+      "gemini-primary",
+      "gemini-primary",
+      "gemini-3.1-flash-lite",
+    ]);
+  });
+
+  it("does not retry a non-transient provider failure", async () => {
+    const generate = vi.fn<GeminiGenerate>()
+      .mockRejectedValueOnce(Object.assign(new Error("PERMISSION_DENIED"), { status: 403 }));
+    const provider = createGeminiProvider("test-key", {
+      generate,
+      sleep: vi.fn().mockResolvedValue(undefined),
+    });
+
+    await expect(provider.nextInterviewTurn({
+      mode: "ps",
+      question: "Design a library product",
+      transcript: [],
+    })).rejects.toMatchObject({ status: 403 });
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
   it.each(operationCases)(
     "sends a supported response JSON schema for $name",
     async ({ response, run, expectedSchema }) => {
