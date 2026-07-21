@@ -9,6 +9,7 @@ import type { Question, QuestionMode } from "@/src/questions/types";
 type ExampleErrorKind =
   | "validation"
   | "generic"
+  | "overloaded"
   | "quota"
   | "daily-quota"
   | "free-tier-unavailable";
@@ -47,6 +48,12 @@ export function formatRetryDuration(totalSeconds: number) {
     .slice(firstVisibleUnit < 0 ? 3 : firstVisibleUnit)
     .map(([value, label]) => `${value} ${label}${value === 1 ? "" : "s"}`)
     .join(", ");
+}
+
+function errorHeading(kind: ExampleErrorKind) {
+  if (kind === "daily-quota") return "Free quota used for today";
+  if (kind === "overloaded") return "Gemini is busy";
+  return "Gemini could not respond";
 }
 
 export function ExampleCoach({ questions }: { questions: Question[] }) {
@@ -205,7 +212,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
         <section className="example-error" role="alert">
           <div>
             <p className="eyebrow">Answer not generated</p>
-            <h2>{error.kind === "daily-quota" ? "Free quota used for today" : "Gemini could not respond"}</h2>
+            <h2>{errorHeading(error.kind)}</h2>
             <p>{error.message}</p>
             {remainingSeconds > 0 ? <strong>Try again in {formatRetryDuration(remainingSeconds)}</strong> : null}
           </div>

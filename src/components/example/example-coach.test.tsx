@@ -158,6 +158,30 @@ describe("ExampleCoach", () => {
     expect(loadHistory(localStorage)).toEqual([]);
   });
 
+  it("explains temporary overload and counts down before retrying", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-19T12:00:00.000Z"));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({
+      error: "Gemini is temporarily busy. Try again when the timer ends.",
+      errorKind: "overloaded",
+      retryable: true,
+      retryAt: Date.now() + 2_000,
+    }, 503)));
+    render(<ExampleCoach questions={[question]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /start guided answer/i }));
+    await act(async () => Promise.resolve());
+    await act(async () => Promise.resolve());
+
+    const retry = screen.getByRole("button", { name: /regenerate answer/i });
+    expect(screen.getByRole("heading", { name: "Gemini is busy" })).toBeInTheDocument();
+    expect(screen.getByText("Try again in 2 seconds")).toBeInTheDocument();
+    expect(retry).toBeDisabled();
+
+    await act(async () => vi.advanceTimersByTimeAsync(2_000));
+    expect(retry).toBeEnabled();
+  });
+
   it("counts down locally before enabling a quota retry", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-07-19T12:00:00.000Z"));
