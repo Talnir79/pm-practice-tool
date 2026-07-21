@@ -39,6 +39,15 @@ describe("classifyExampleError", () => {
     expect(result).toEqual({ kind: "free-tier-unavailable" });
   });
 
+  it("recognizes temporary Gemini capacity failures", () => {
+    const result = classifyExampleError(
+      Object.assign(new Error("UNAVAILABLE: high demand"), { status: 503 }),
+      now,
+    );
+
+    expect(result).toEqual({ kind: "overloaded", retryAt: now.getTime() + 30_000 });
+  });
+
   it("keeps unrelated provider failures generic", () => {
     expect(classifyExampleError(new Error("provider leaked request body"), now))
       .toEqual({ kind: "generic" });

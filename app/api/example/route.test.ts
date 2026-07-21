@@ -99,6 +99,23 @@ describe("example route", () => {
     });
   });
 
+  it("returns a retryable service-unavailable response when Gemini remains overloaded", async () => {
+    generateExampleWalkthrough.mockRejectedValueOnce(
+      Object.assign(new Error("503 UNAVAILABLE: high demand"), { status: 503 }),
+    );
+
+    const response = await POST(request());
+    const body = await response.json();
+
+    expect(response.status).toBe(503);
+    expect(body).toEqual({
+      error: "Gemini is temporarily busy. Try again when the timer ends.",
+      errorKind: "overloaded",
+      retryable: true,
+      retryAt: expect.any(Number),
+    });
+  });
+
   it("returns a clear validation error without calling Gemini", async () => {
     const response = await POST(request({ ...input, action: "next" }));
 
