@@ -1,5 +1,6 @@
 export type ExampleErrorKind =
   | "generic"
+  | "overloaded"
   | "quota"
   | "daily-quota"
   | "free-tier-unavailable";
@@ -96,6 +97,10 @@ export function classifyExampleError(
       return { kind: "quota", retryAt: now.getTime() + Math.ceil(seconds * 1_000) };
     }
     return { kind: "quota" };
+  }
+
+  if ([500, 502, 503, 504].includes(status ?? 0)) {
+    return { kind: "overloaded", retryAt: now.getTime() + 30_000 };
   }
 
   return { kind: "generic" };

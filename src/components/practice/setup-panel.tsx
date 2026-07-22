@@ -1,3 +1,8 @@
+import {
+  CustomQuestionField,
+  QuestionSourcePicker,
+} from "@/src/components/question-source-controls";
+import type { QuestionSource } from "@/src/questions/custom";
 import type { Question, QuestionFilters, QuestionMode } from "@/src/questions/types";
 
 export function SetupPanel({
@@ -5,16 +10,29 @@ export function SetupPanel({
   categories,
   companies,
   eligibleCount,
+  questionSource,
+  customQuestion,
+  customQuestionValid,
   onFiltersChange,
+  onQuestionSourceChange,
+  onCustomQuestionChange,
   onStart,
 }: {
   filters: QuestionFilters;
   categories: Record<QuestionMode, string[]>;
   companies: string[];
   eligibleCount: number;
+  questionSource: QuestionSource;
+  customQuestion: string;
+  customQuestionValid: boolean;
   onFiltersChange: (filters: QuestionFilters) => void;
+  onQuestionSourceChange: (source: QuestionSource) => void;
+  onCustomQuestionChange: (question: string) => void;
   onStart: () => void;
 }) {
+  const startDisabled =
+    questionSource === "custom" ? !customQuestionValid : eligibleCount === 0;
+
   return (
     <section className="setup-card">
       <div className="setup-card__intro">
@@ -41,53 +59,71 @@ export function SetupPanel({
         />
       </div>
 
-      <div className="filter-grid">
-        <label>
-          Category
-          <select
-            value={filters.category ?? ""}
-            onChange={(event) =>
-              onFiltersChange({
-                ...filters,
-                category: event.target.value || undefined,
-              })
-            }
-          >
-            <option value="">All categories</option>
-            {categories[filters.mode].map((category) => (
-              <option key={category} value={category}>{category}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Company
-          <select
-            value={filters.company ?? ""}
-            onChange={(event) =>
-              onFiltersChange({
-                ...filters,
-                company: event.target.value || undefined,
-              })
-            }
-          >
-            <option value="">All companies</option>
-            {companies.map((company) => (
-              <option key={company} value={company}>{company}</option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <QuestionSourcePicker
+        value={questionSource}
+        onChange={onQuestionSourceChange}
+      />
+
+      {questionSource === "bank" ? (
+        <div className="filter-grid">
+          <label>
+            Category
+            <select
+              value={filters.category ?? ""}
+              onChange={(event) =>
+                onFiltersChange({
+                  ...filters,
+                  category: event.target.value || undefined,
+                })
+              }
+            >
+              <option value="">All categories</option>
+              {categories[filters.mode].map((category) => (
+                <option key={category} value={category}>{category}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Company
+            <select
+              value={filters.company ?? ""}
+              onChange={(event) =>
+                onFiltersChange({
+                  ...filters,
+                  company: event.target.value || undefined,
+                })
+              }
+            >
+              <option value="">All companies</option>
+              {companies.map((company) => (
+                <option key={company} value={company}>{company}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : (
+        <CustomQuestionField
+          value={customQuestion}
+          onChange={onCustomQuestionChange}
+        />
+      )}
 
       <div className="setup-card__footer">
         <div>
-          <strong>{eligibleCount.toLocaleString()} questions ready</strong>
+          <strong>
+            {questionSource === "custom"
+              ? customQuestionValid
+                ? "Your question is ready"
+                : "Write at least 4 characters"
+              : `${eligibleCount.toLocaleString()} questions ready`}
+          </strong>
           <span>Voice is optional. Typing always works.</span>
         </div>
-        <button className="button button--primary" disabled={eligibleCount === 0} onClick={onStart}>
+        <button className="button button--primary" disabled={startDisabled} onClick={onStart}>
           Start interview <span aria-hidden="true">→</span>
         </button>
       </div>
-      {eligibleCount === 0 ? (
+      {questionSource === "bank" && eligibleCount === 0 ? (
         <p className="inline-alert" role="status">
           No questions match those filters. Choose another company or category.
         </p>

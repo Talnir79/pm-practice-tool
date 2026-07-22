@@ -20,6 +20,8 @@ type GeminiGenerationRequest = {
 
 export type GeminiGenerate = (request: GeminiGenerationRequest) => Promise<string>;
 
+type Sleep = (delayMs: number) => Promise<void>;
+
 export type GeminiClient = {
   models: {
     generateContent(request: GenerateContentParameters): Promise<{ text?: string }>;
@@ -98,15 +100,56 @@ function parseGeminiJson<T>(text: string, schema: ZodType<T>): T {
   return schema.parse(JSON.parse(text));
 }
 
+function errorStatus(error: unknown) {
+  if (typeof error !== "object" || error === null) return undefined;
+  const status = (error as Record<string, unknown>).status;
+  return typeof status === "number" ? status : undefined;
+}
+
+function isTransientAvailabilityError(error: unknown) {
+  return [500, 502, 503, 504].includes(errorStatus(error) ?? 0);
+}
+
+const defaultSleep: Sleep = (delayMs) =>
+  new Promise((resolve) => setTimeout(resolve, delayMs));
+
 export function createGeminiProvider(
   apiKey: string,
-  options: { model?: string; generate?: GeminiGenerate; client?: GeminiClient } = {},
+  options: {
+    model?: string;
+    fallbackModel?: string;
+    generate?: GeminiGenerate;
+    client?: GeminiClient;
+    retryDelayMs?: number;
+    sleep?: Sleep;
+  } = {},
 ): AiProvider {
   const model = options.model ?? (process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash");
+  const fallbackModel = options.fallbackModel?.trim() || "gemini-3.1-flash-lite";
   const generate = options.generate ?? createGeminiGenerate(apiKey, options.client);
+  const retryDelayMs = options.retryDelayMs ?? 1_000;
+  const sleep = options.sleep ?? defaultSleep;
+
+  async function generateWithRecovery(request: Omit<GeminiGenerationRequest, "model">) {
+    try {
+      return await generate({ ...request, model });
+    } catch (error) {
+      if (!isTransientAvailabilityError(error)) throw error;
+    }
+
+    await sleep(retryDelayMs);
+
+    try {
+      return await generate({ ...request, model });
+    } catch (error) {
+      if (!isTransientAvailabilityError(error) || fallbackModel === model) throw error;
+    }
+
+    return generate({ ...request, model: fallbackModel });
+  }
 
   async function structured<T>(instructions: string, input: unknown, schema: ZodType<T>) {
-    const text = await generate({ model, instructions, input, schema });
+    const text = await generateWithRecovery({ instructions, input, schema });
     return parseGeminiJson(text, schema);
   }
 

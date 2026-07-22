@@ -59,6 +59,17 @@ export async function POST(request: Request) {
         { status: 429 },
       );
     }
+    if (classified.kind === "overloaded") {
+      return NextResponse.json(
+        {
+          error: "Gemini is temporarily busy. Try again when the timer ends.",
+          errorKind: classified.kind,
+          retryable: true,
+          retryAt: classified.retryAt,
+        },
+        { status: 503 },
+      );
+    }
     return NextResponse.json(
       {
         error: "Gemini could not generate this answer. Please try again.",

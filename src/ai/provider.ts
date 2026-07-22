@@ -16,7 +16,7 @@ export function getAiProvider(): { provider: AiProvider; mode: ProviderMode } {
     throw new Error(`Gemini Free tier only. AI_PROVIDER "${selected}" is disabled.`);
   }
   return {
-    provider: createGeminiProvider(requiredGeminiKey(), { model: "gemini-3.5-flash" }),
+    provider: createGeminiProvider(requiredGeminiKey()),
     mode: "gemini",
   };
 }

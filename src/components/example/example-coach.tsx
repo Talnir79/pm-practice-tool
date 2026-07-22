@@ -3,11 +3,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { providerModeLabel, type ProviderMode } from "@/src/ai/provider-mode";
 import type { ExampleWalkthrough } from "@/src/ai/schemas";
+import {
+  CustomQuestionField,
+  QuestionSourcePicker,
+} from "@/src/components/question-source-controls";
+import { saveCompletedExample } from "@/src/history/storage";
+import {
+  createCustomQuestion,
+  isValidCustomQuestion,
+  type QuestionSource,
+} from "@/src/questions/custom";
 import type { Question, QuestionMode } from "@/src/questions/types";
 
 type ExampleErrorKind =
   | "validation"
   | "generic"
+  | "overloaded"
   | "quota"
   | "daily-quota"
   | "free-tier-unavailable";
@@ -28,8 +39,36 @@ interface ExampleErrorState {
   retryAt?: number;
 }
 
+export function formatRetryDuration(totalSeconds: number) {
+  const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+  const days = Math.floor(safeSeconds / 86_400);
+  const hours = Math.floor((safeSeconds % 86_400) / 3_600);
+  const minutes = Math.floor((safeSeconds % 3_600) / 60);
+  const seconds = safeSeconds % 60;
+  const units = [
+    [days, "day"],
+    [hours, "hour"],
+    [minutes, "minute"],
+    [seconds, "second"],
+  ] as const;
+  const firstVisibleUnit = units.findIndex(([value]) => value > 0);
+
+  return units
+    .slice(firstVisibleUnit < 0 ? 3 : firstVisibleUnit)
+    .map(([value, label]) => `${value} ${label}${value === 1 ? "" : "s"}`)
+    .join(", ");
+}
+
+function errorHeading(kind: ExampleErrorKind) {
+  if (kind === "daily-quota") return "Free quota used for today";
+  if (kind === "overloaded") return "Gemini is busy";
+  return "Gemini could not respond";
+}
+
 export function ExampleCoach({ questions }: { questions: Question[] }) {
   const [mode, setMode] = useState<QuestionMode>("ps");
+  const [questionSource, setQuestionSource] = useState<QuestionSource>("bank");
+  const [customQuestion, setCustomQuestion] = useState("");
   const eligible = useMemo(() => questions.filter((question) => question.mode === mode), [questions, mode]);
   const [selectedId, setSelectedId] = useState("");
   const [activeQuestion, setActiveQuestion] = useState<Question>();
@@ -40,6 +79,9 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
   const [providerMode, setProviderMode] = useState<ProviderMode>();
 
   const selected = eligible.find((item) => item.id === selectedId) ?? eligible[0];
+  const customQuestionValid = isValidCustomQuestion(customQuestion);
+  const startDisabled =
+    questionSource === "custom" ? !customQuestionValid : !selected;
 
   useEffect(() => {
     const retryAt = error?.retryAt;
@@ -78,6 +120,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
       }
       setProviderMode(result.providerMode);
       setWalkthrough(result.data);
+      saveCompletedExample(window.localStorage, target, result.data, result.providerMode);
     } catch {
       setError({
         message: "Gemini could not generate this answer. Please check your connection and try again.",
@@ -90,11 +133,15 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
   }
 
   function startWalkthrough() {
-    if (!selected) return;
-    setActiveQuestion(selected);
+    const target =
+      questionSource === "custom"
+        ? createCustomQuestion(mode, customQuestion)
+        : selected;
+    if (!target) return;
+    setActiveQuestion(target);
     setWalkthrough(undefined);
     setProviderMode(undefined);
-    void generateWalkthrough(selected);
+    void generateWalkthrough(target);
   }
 
   function chooseAnotherQuestion() {
@@ -115,23 +162,37 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
           <div className="mode-picker">
             {(["ps", "at"] as const).map((option) => (
               <button
+                aria-pressed={mode === option}
                 className={mode === option ? "mode-option mode-option--active" : "mode-option"}
                 key={option}
                 onClick={() => { setMode(option); setSelectedId(""); }}
+                type="button"
               >
                 <span className="mode-option__radio" />
                 <span><strong>{option === "ps" ? "Product Sense" : "Analytical Thinking"}</strong></span>
               </button>
             ))}
           </div>
-          <label className="question-select">
-            Question
-            <select value={selected?.id ?? ""} onChange={(event) => setSelectedId(event.target.value)}>
-              {eligible.map((item) => <option key={item.id} value={item.id}>{item.prompt}</option>)}
-            </select>
-          </label>
+          <QuestionSourcePicker
+            value={questionSource}
+            onChange={setQuestionSource}
+          />
+          {questionSource === "bank" ? (
+            <label className="question-select">
+              Question
+              <select value={selected?.id ?? ""} onChange={(event) => setSelectedId(event.target.value)}>
+                {eligible.map((item) => <option key={item.id} value={item.id}>{item.prompt}</option>)}
+              </select>
+            </label>
+          ) : (
+            <CustomQuestionField
+              value={customQuestion}
+              onChange={setCustomQuestion}
+            />
+          )}
           <button
             className="button button--primary"
+            disabled={startDisabled}
             onClick={startWalkthrough}
           >
             Start guided answer →
@@ -183,9 +244,9 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
         <section className="example-error" role="alert">
           <div>
             <p className="eyebrow">Answer not generated</p>
-            <h2>{error.kind === "daily-quota" ? "Free quota used for today" : "Gemini could not respond"}</h2>
+            <h2>{errorHeading(error.kind)}</h2>
             <p>{error.message}</p>
-            {remainingSeconds > 0 ? <strong>Try again in {remainingSeconds}s</strong> : null}
+            {remainingSeconds > 0 ? <strong>Try again in {formatRetryDuration(remainingSeconds)}</strong> : null}
           </div>
           {error.retryable ? (
             <button

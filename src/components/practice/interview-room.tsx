@@ -11,7 +11,7 @@ import {
 } from "@/src/interview/session";
 import { FeedbackScorecard } from "./feedback-scorecard";
 import { questionLabel } from "./setup-panel";
-import { saveSession } from "@/src/history/storage";
+import { saveCompletedPractice, savePracticeDraft } from "@/src/history/storage";
 import { useSpeechRecognition } from "@/src/voice/use-speech-recognition";
 import { useSpeechSynthesis } from "@/src/voice/use-speech-synthesis";
 
@@ -19,26 +19,37 @@ type ApiResult<T> = { data: T; providerMode: ProviderMode };
 
 export function InterviewRoom({
   initialSession,
+  initialElapsedSeconds = 0,
+  initialDraft = "",
   onSessionChange,
   onPracticeAnother,
 }: {
   initialSession: InterviewSession;
+  initialElapsedSeconds?: number;
+  initialDraft?: string;
   onSessionChange: (session: InterviewSession) => void;
   onPracticeAnother: () => void;
 }) {
   const [session, setSession] = useState(initialSession);
-  const [draft, setDraft] = useState("");
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [draft, setDraft] = useState(initialDraft);
+  const [elapsedSeconds, setElapsedSeconds] = useState(initialElapsedSeconds);
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [providerMode, setProviderMode] = useState<ProviderMode>();
   const openingStarted = useRef(false);
+  const exitRequested = useRef(false);
+  const latestPractice = useRef({ session, draft, elapsedSeconds });
   const recognition = useSpeechRecognition(setDraft);
   const speech = useSpeechSynthesis();
 
+  useEffect(() => {
+    latestPractice.current = { session, draft, elapsedSeconds };
+  }, [draft, elapsedSeconds, session]);
+
   const updateSession = useCallback(
     (next: InterviewSession) => {
+      latestPractice.current = { ...latestPractice.current, session: next };
       setSession(next);
       onSessionChange(next);
     },
@@ -53,6 +64,29 @@ export function InterviewRoom({
     );
     return () => window.clearInterval(interval);
   }, [paused, session.status]);
+
+  useEffect(() => {
+    if (session.status === "active") {
+      savePracticeDraft(window.localStorage, session, elapsedSeconds, draft);
+    }
+  }, [draft, elapsedSeconds, session]);
+
+  useEffect(() => {
+    function saveLatestPractice() {
+      const latest = latestPractice.current;
+      if (latest.session.status === "active") {
+        savePracticeDraft(
+          window.localStorage,
+          latest.session,
+          latest.elapsedSeconds,
+          latest.draft,
+        );
+      }
+    }
+
+    window.addEventListener("pagehide", saveLatestPractice);
+    return () => window.removeEventListener("pagehide", saveLatestPractice);
+  }, []);
 
   const requestTurn = useCallback(
     async (nextSession: InterviewSession) => {
@@ -110,15 +144,22 @@ export function InterviewRoom({
       });
       const result = (await response.json()) as ApiResult<Feedback> & { error?: string };
       if (!response.ok) throw new Error(result.error || "Feedback could not be generated.");
+      if (exitRequested.current) return;
       setProviderMode(result.providerMode);
       const completed = completeInterview(session, result.data, elapsedSeconds);
-      if (typeof window !== "undefined") saveSession(window.localStorage, completed);
       updateSession(completed);
+      if (typeof window !== "undefined") saveCompletedPractice(window.localStorage, completed);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Feedback could not be generated.");
     } finally {
       setBusy(false);
     }
+  }
+
+  function saveAndExit() {
+    exitRequested.current = true;
+    savePracticeDraft(window.localStorage, session, elapsedSeconds, draft);
+    onPracticeAnother();
   }
 
   if (session.status === "complete" && session.feedback) {
@@ -135,7 +176,7 @@ export function InterviewRoom({
   return (
     <main className="interview-layout">
       <aside className="interview-rail">
-        <button className="back-link" onClick={onPracticeAnother}>← Exit interview</button>
+        <button className="back-link" onClick={saveAndExit}>← Save &amp; exit</button>
         <div className="timer-card">
           <span>Elapsed time</span>
           <strong>{formatTime(elapsedSeconds)}</strong>
