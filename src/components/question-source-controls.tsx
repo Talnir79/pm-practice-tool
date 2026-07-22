@@ -1,5 +1,7 @@
+import { useId } from "react";
 import {
   CUSTOM_QUESTION_MAX_LENGTH,
+  isValidCustomQuestion,
   type QuestionSource,
 } from "@/src/questions/custom";
 
@@ -11,7 +13,11 @@ export function QuestionSourcePicker({
   onChange: (source: QuestionSource) => void;
 }) {
   return (
-    <div className="question-source-picker" aria-label="Question source">
+    <div
+      className="question-source-picker"
+      aria-label="Question source"
+      role="group"
+    >
       <SourceButton
         active={value === "bank"}
         label="Question bank"
@@ -33,18 +39,25 @@ export function CustomQuestionField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const fieldId = useId();
+  const descriptionId = `${fieldId}-description`;
+  const trimmedLength = value.trim().length;
+
   return (
     <div className="custom-question-field">
-      <label htmlFor="custom-question">Your question</label>
+      <label htmlFor={fieldId}>Your question</label>
       <textarea
-        id="custom-question"
+        aria-describedby={descriptionId}
+        aria-invalid={!isValidCustomQuestion(value)}
+        id={fieldId}
         maxLength={CUSTOM_QUESTION_MAX_LENGTH}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Type the interview question you want to practice…"
         value={value}
       />
-      <span>
-        {value.length.toLocaleString()} / 1,500 characters · Minimum 4
+      <span id={descriptionId}>
+        {trimmedLength.toLocaleString()} / 1,500 characters after trimming ·
+        Minimum 4
       </span>
     </div>
   );

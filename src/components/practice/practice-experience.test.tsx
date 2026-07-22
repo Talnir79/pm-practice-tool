@@ -71,7 +71,7 @@ describe("PracticeExperience", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("starts a practice interview with a typed custom question", async () => {
+  it("starts a practice interview with a typed custom question in the selected mode", async () => {
     const user = userEvent.setup();
     render(
       <PracticeExperience
@@ -81,6 +81,9 @@ describe("PracticeExperience", () => {
       />,
     );
 
+    await user.click(
+      screen.getByRole("button", { name: /Analytical Thinking/ }),
+    );
     await user.click(screen.getByRole("button", { name: "Write your own" }));
     const start = screen.getByRole("button", { name: /start interview/i });
     expect(start).toBeDisabled();
@@ -98,11 +101,34 @@ describe("PracticeExperience", () => {
     expect(loadHistory(localStorage)[0]).toMatchObject({
       activityType: "practice",
       status: "in-progress",
+      mode: "at",
       question: {
         prompt: "Improve a city bus app",
         category: "Custom question",
+        mode: "at",
       },
     });
+  });
+
+  it("keeps the existing question-bank start path", async () => {
+    const user = userEvent.setup();
+    render(
+      <PracticeExperience
+        questions={[question]}
+        categories={categories}
+        companies={[]}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Question bank" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Category")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /start interview/i }));
+
+    expect(
+      screen.getByRole("heading", { name: question.prompt }),
+    ).toBeInTheDocument();
   });
 
   it("preserves custom text while switching question sources", async () => {

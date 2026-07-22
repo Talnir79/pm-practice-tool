@@ -347,6 +347,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 .mini-dimensions div { align-items: center; border-bottom: 1px solid var(--line); display: flex; font-size: 12px; justify-content: space-between; padding: 12px 4px; }
 .history-transcript { display: grid; gap: 8px; max-height: 400px; overflow: auto; }
 .history-transcript p { background: var(--paper); border-radius: var(--radius-sm); display: grid; font-size: 12px; gap: 5px; line-height: 1.5; margin: 0; padding: 12px; }
+.question-header h1, .example-header h1, .history-card > strong, .history-detail h2 { overflow-wrap: anywhere; }
 .saved-example-sections { display: grid; gap: 14px; margin-top: 24px; }
 .saved-example-section { background: rgba(255, 253, 249, 0.76); border: 1px solid var(--line); border-radius: var(--radius-md); display: grid; gap: 16px; grid-template-columns: 32px 1fr; padding: 20px; }
 .saved-example-section > span { color: var(--accent); font-family: var(--font-display); font-size: 19px; }
