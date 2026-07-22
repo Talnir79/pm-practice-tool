@@ -109,6 +109,74 @@ describe("ExampleCoach", () => {
     });
   });
 
+  it("generates and saves a typed custom question in the selected mode", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        jsonResponse({ data: walkthrough, providerMode: "gemini" }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<ExampleCoach questions={[question]} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Analytical Thinking" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Write your own" }));
+    const start = screen.getByRole("button", { name: /start guided answer/i });
+    expect(start).toBeDisabled();
+    await user.type(
+      screen.getByRole("textbox", { name: "Your question" }),
+      "  Define success for airport pickup  ",
+    );
+    await user.click(start);
+
+    await screen.findByText("Success metrics and risks");
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      action: "generate",
+      mode: "at",
+      question: "Define success for airport pickup",
+    });
+    expect(loadHistory(localStorage)[0]).toMatchObject({
+      activityType: "example",
+      mode: "at",
+      question: {
+        prompt: "Define success for airport pickup",
+        category: "Custom question",
+      },
+    });
+  });
+
+  it("keeps custom text when returning to setup", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          jsonResponse({ data: walkthrough, providerMode: "gemini" }),
+        ),
+    );
+    const user = userEvent.setup();
+    render(<ExampleCoach questions={[question]} />);
+
+    await user.click(screen.getByRole("button", { name: "Write your own" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Your question" }),
+      "Design a better school lunch",
+    );
+    await user.click(
+      screen.getByRole("button", { name: /start guided answer/i }),
+    );
+    await screen.findByText("Success metrics and risks");
+    await user.click(
+      screen.getByRole("button", { name: /choose another question/i }),
+    );
+
+    expect(screen.getByRole("textbox", { name: "Your question" })).toHaveValue(
+      "Design a better school lunch",
+    );
+  });
+
   it("shows a loading state while the complete answer is generated", async () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
     const user = userEvent.setup();

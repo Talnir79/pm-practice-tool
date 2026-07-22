@@ -3,7 +3,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { providerModeLabel, type ProviderMode } from "@/src/ai/provider-mode";
 import type { ExampleWalkthrough } from "@/src/ai/schemas";
+import {
+  CustomQuestionField,
+  QuestionSourcePicker,
+} from "@/src/components/question-source-controls";
 import { saveCompletedExample } from "@/src/history/storage";
+import {
+  createCustomQuestion,
+  isValidCustomQuestion,
+  type QuestionSource,
+} from "@/src/questions/custom";
 import type { Question, QuestionMode } from "@/src/questions/types";
 
 type ExampleErrorKind =
@@ -58,6 +67,8 @@ function errorHeading(kind: ExampleErrorKind) {
 
 export function ExampleCoach({ questions }: { questions: Question[] }) {
   const [mode, setMode] = useState<QuestionMode>("ps");
+  const [questionSource, setQuestionSource] = useState<QuestionSource>("bank");
+  const [customQuestion, setCustomQuestion] = useState("");
   const eligible = useMemo(() => questions.filter((question) => question.mode === mode), [questions, mode]);
   const [selectedId, setSelectedId] = useState("");
   const [activeQuestion, setActiveQuestion] = useState<Question>();
@@ -68,6 +79,9 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
   const [providerMode, setProviderMode] = useState<ProviderMode>();
 
   const selected = eligible.find((item) => item.id === selectedId) ?? eligible[0];
+  const customQuestionValid = isValidCustomQuestion(customQuestion);
+  const startDisabled =
+    questionSource === "custom" ? !customQuestionValid : !selected;
 
   useEffect(() => {
     const retryAt = error?.retryAt;
@@ -119,11 +133,15 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
   }
 
   function startWalkthrough() {
-    if (!selected) return;
-    setActiveQuestion(selected);
+    const target =
+      questionSource === "custom"
+        ? createCustomQuestion(mode, customQuestion)
+        : selected;
+    if (!target) return;
+    setActiveQuestion(target);
     setWalkthrough(undefined);
     setProviderMode(undefined);
-    void generateWalkthrough(selected);
+    void generateWalkthrough(target);
   }
 
   function chooseAnotherQuestion() {
@@ -144,23 +162,37 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
           <div className="mode-picker">
             {(["ps", "at"] as const).map((option) => (
               <button
+                aria-pressed={mode === option}
                 className={mode === option ? "mode-option mode-option--active" : "mode-option"}
                 key={option}
                 onClick={() => { setMode(option); setSelectedId(""); }}
+                type="button"
               >
                 <span className="mode-option__radio" />
                 <span><strong>{option === "ps" ? "Product Sense" : "Analytical Thinking"}</strong></span>
               </button>
             ))}
           </div>
-          <label className="question-select">
-            Question
-            <select value={selected?.id ?? ""} onChange={(event) => setSelectedId(event.target.value)}>
-              {eligible.map((item) => <option key={item.id} value={item.id}>{item.prompt}</option>)}
-            </select>
-          </label>
+          <QuestionSourcePicker
+            value={questionSource}
+            onChange={setQuestionSource}
+          />
+          {questionSource === "bank" ? (
+            <label className="question-select">
+              Question
+              <select value={selected?.id ?? ""} onChange={(event) => setSelectedId(event.target.value)}>
+                {eligible.map((item) => <option key={item.id} value={item.id}>{item.prompt}</option>)}
+              </select>
+            </label>
+          ) : (
+            <CustomQuestionField
+              value={customQuestion}
+              onChange={setCustomQuestion}
+            />
+          )}
           <button
             className="button button--primary"
+            disabled={startDisabled}
             onClick={startWalkthrough}
           >
             Start guided answer →

@@ -271,6 +271,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 .practice-again { margin: 24px auto 0; }
 
 .example-setup .question-select { margin: 22px 0; }
+.example-setup .custom-question-field { margin: 22px 0; }
 .example-page { margin: 0 auto; max-width: 1040px; padding: 58px 32px 110px; }
 .example-header { border-bottom: 1px solid var(--line); padding-bottom: 34px; }
 .example-header .eyebrow { margin-top: 28px; }
