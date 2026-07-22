@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createInterviewSession, type InterviewSession } from "@/src/interview/session";
-import { savePracticeDraft } from "@/src/history/storage";
+import { loadHistory, savePracticeDraft } from "@/src/history/storage";
 import type { Question, QuestionMode } from "@/src/questions/types";
 import { PracticeExperience } from "./practice-experience";
 
@@ -68,5 +69,63 @@ describe("PracticeExperience", () => {
 
     await screen.findByRole("heading", { name: question.prompt });
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("starts a practice interview with a typed custom question", async () => {
+    const user = userEvent.setup();
+    render(
+      <PracticeExperience
+        questions={[question]}
+        categories={categories}
+        companies={[]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Write your own" }));
+    const start = screen.getByRole("button", { name: /start interview/i });
+    expect(start).toBeDisabled();
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Your question" }),
+      "  Improve a city bus app  ",
+    );
+    expect(start).toBeEnabled();
+    await user.click(start);
+
+    expect(
+      screen.getByRole("heading", { name: "Improve a city bus app" }),
+    ).toBeInTheDocument();
+    expect(loadHistory(localStorage)[0]).toMatchObject({
+      activityType: "practice",
+      status: "in-progress",
+      question: {
+        prompt: "Improve a city bus app",
+        category: "Custom question",
+      },
+    });
+  });
+
+  it("preserves custom text while switching question sources", async () => {
+    const user = userEvent.setup();
+    render(
+      <PracticeExperience
+        questions={[question]}
+        categories={categories}
+        companies={[]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Write your own" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Your question" }),
+      "Improve airport pickup",
+    );
+    await user.click(screen.getByRole("button", { name: "Question bank" }));
+    expect(screen.getByLabelText("Category")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Write your own" }));
+
+    expect(screen.getByRole("textbox", { name: "Your question" })).toHaveValue(
+      "Improve airport pickup",
+    );
   });
 });

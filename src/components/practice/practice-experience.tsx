@@ -3,6 +3,11 @@
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { loadPracticeDraft, type PracticeDraftActivity } from "@/src/history/storage";
 import { createInterviewSession, type InterviewSession } from "@/src/interview/session";
+import {
+  createCustomQuestion,
+  isValidCustomQuestion,
+  type QuestionSource,
+} from "@/src/questions/custom";
 import { filterQuestions, pickRandomQuestion } from "@/src/questions/random";
 import type { Question, QuestionFilters, QuestionMode } from "@/src/questions/types";
 import { InterviewRoom } from "./interview-room";
@@ -42,12 +47,15 @@ export function PracticeExperience({
   companies: string[];
 }) {
   const [filters, setFilters] = useState<QuestionFilters>({ mode: "ps" });
+  const [questionSource, setQuestionSource] = useState<QuestionSource>("bank");
+  const [customQuestion, setCustomQuestion] = useState("");
   const [activePractice, setActivePractice] = useState<ActivePractice>();
   const [previousId, setPreviousId] = useState<string>();
   const eligibleCount = useMemo(
     () => filterQuestions(questions, filters).length,
     [questions, filters],
   );
+  const customQuestionValid = isValidCustomQuestion(customQuestion);
 
   useEffect(() => {
     const resumeId = new URLSearchParams(window.location.search).get("resume");
@@ -68,7 +76,10 @@ export function PracticeExperience({
   }, []);
 
   function startInterview() {
-    const question = pickRandomQuestion(questions, filters, previousId);
+    const question =
+      questionSource === "custom"
+        ? createCustomQuestion(filters.mode, customQuestion)
+        : pickRandomQuestion(questions, filters, previousId);
     if (!question) return;
     setPreviousId(question.id);
     setActivePractice({
@@ -99,7 +110,12 @@ export function PracticeExperience({
         categories={categories}
         companies={companies}
         eligibleCount={eligibleCount}
+        questionSource={questionSource}
+        customQuestion={customQuestion}
+        customQuestionValid={customQuestionValid}
         onFiltersChange={setFilters}
+        onQuestionSourceChange={setQuestionSource}
+        onCustomQuestionChange={setCustomQuestion}
         onStart={startInterview}
       />
       <section className="feature-strip" aria-label="Practice features">
