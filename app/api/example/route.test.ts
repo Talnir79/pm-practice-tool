@@ -1,10 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextResponse } from "next/server";
+import { requireUser } from "@/auth";
 import { getAiProvider } from "@/src/ai/provider";
 import { POST } from "./route";
 
 vi.mock("@/src/ai/provider", () => ({ getAiProvider: vi.fn() }));
 vi.mock("@/src/ai/errors", () => ({ logAiError: vi.fn() }));
+vi.mock("@/auth", () => ({ requireUser: vi.fn(async () => null) }));
 
 const sectionDetails = {
   conclusion: "Make one concrete choice and carry it through the answer.",
@@ -51,6 +54,17 @@ describe("example route", () => {
       mode: "gemini",
       provider: { generateExampleWalkthrough } as never,
     });
+  });
+
+  it("refuses signed-out callers without spending AI quota", async () => {
+    vi.mocked(requireUser).mockResolvedValueOnce(
+      NextResponse.json({ error: "Sign in required." }, { status: 401 }),
+    );
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(401);
+    expect(getAiProvider).not.toHaveBeenCalled();
   });
 
   it("generates and validates one complete walkthrough", async () => {

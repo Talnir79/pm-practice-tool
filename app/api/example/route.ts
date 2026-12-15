@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireUser } from "@/auth";
 import { logAiError } from "@/src/ai/errors";
 import { getAiProvider } from "@/src/ai/provider";
 import { validateExampleWalkthrough } from "@/src/ai/schemas";
@@ -6,6 +7,8 @@ import { exampleRequestSchema } from "@/src/ai/types";
 import { classifyExampleError } from "@/src/ai/quota";
 
 export async function POST(request: Request) {
+  const denied = await requireUser();
+  if (denied) return denied;
   const parsed = exampleRequestSchema.safeParse(await request.json().catch(() => undefined));
   if (!parsed.success) {
     return NextResponse.json(

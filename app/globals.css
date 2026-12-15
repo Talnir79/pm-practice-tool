@@ -419,3 +419,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.signin-page { grid-template-columns: 1fr; }
+.hero > .signin-error { color: var(--danger); font-weight: 650; }
+.nav-signout { background: none; border: 0; cursor: pointer; }
