@@ -156,9 +156,9 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
     return (
       <main className="practice-page">
         <section className="setup-card example-setup">
-          <p className="eyebrow">Learn by example</p>
-          <h1>Study one complete senior PM answer.</h1>
-          <p>See every decision in order, from framing through recommendation and risks.</p>
+          <p className="kicker">Model answers</p>
+          <h1>Study a strong answer</h1>
+          <p>Pick a question and read a full answer in seven parts, with the reasoning behind each call.</p>
           <div className="mode-picker">
             {(["ps", "at"] as const).map((option) => (
               <button
@@ -168,7 +168,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
                 onClick={() => { setMode(option); setSelectedId(""); }}
                 type="button"
               >
-                <span className="mode-option__radio" />
+                <span className="mode-option__radio" aria-hidden="true" />
                 <span><strong>{option === "ps" ? "Product Sense" : "Analytical Thinking"}</strong></span>
               </button>
             ))}
@@ -195,7 +195,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
             disabled={startDisabled}
             onClick={startWalkthrough}
           >
-            Start guided answer →
+            Start guided answer
           </button>
         </section>
       </main>
@@ -216,7 +216,7 @@ export function ExampleCoach({ questions }: { questions: Question[] }) {
           <span className="status-dot" />
           <div>
             <h2>Generating your complete answer…</h2>
-            <p>Gemini is connecting all seven sections into one consistent response.</p>
+            <p>This takes about half a minute. All seven parts are written together so they agree with each other.</p>
           </div>
         </section>
       ) : null}

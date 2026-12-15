@@ -52,7 +52,7 @@ export function CustomQuestionField({
         id={fieldId}
         maxLength={CUSTOM_QUESTION_MAX_LENGTH}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Type the interview question you want to practice…"
+        placeholder="Paste a question from a real interview, or write your own"
         value={value}
       />
       <span id={descriptionId}>

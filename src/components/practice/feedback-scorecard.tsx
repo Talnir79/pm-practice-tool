@@ -1,16 +1,25 @@
 import type { Feedback } from "@/src/ai/schemas";
 
+/** What a score would mean in a real debrief, so the number reads like a hiring signal. */
+const VERDICTS: Record<number, string> = {
+  1: "Not there yet",
+  2: "Below the bar",
+  3: "On the fence",
+  4: "Would pass",
+  5: "Strong pass",
+};
+
 export function FeedbackScorecard({ feedback }: { feedback: Feedback }) {
   return (
     <section className="scorecard" aria-labelledby="scorecard-title">
       <header className="scorecard__header">
         <div>
-          <p className="eyebrow">Interview feedback</p>
-          <h2 id="scorecard-title">Your focused scorecard</h2>
+          <p className="kicker">Debrief</p>
+          <h2 id="scorecard-title">How it went</h2>
         </div>
         <div className="scorecard__overall" aria-label={`Overall score ${feedback.overallScore} out of 5`}>
-          <strong>{feedback.overallScore}/5</strong>
-          <span>Overall</span>
+          <strong>{feedback.overallScore}<small>/5</small></strong>
+          <span>{VERDICTS[feedback.overallScore] ?? "Overall"}</span>
         </div>
       </header>
 
@@ -19,10 +28,7 @@ export function FeedbackScorecard({ feedback }: { feedback: Feedback }) {
           <article className="dimension" key={dimension.id}>
             <div className="dimension__heading">
               <h3>{dimension.label}</h3>
-              <span>{dimension.score}/5</span>
-            </div>
-            <div className="score-track" aria-hidden="true">
-              <span style={{ width: `${dimension.score * 20}%` }} />
+              <ScoreDots score={dimension.score} />
             </div>
             <p>{dimension.observation}</p>
           </article>
@@ -35,8 +41,7 @@ export function FeedbackScorecard({ feedback }: { feedback: Feedback }) {
       </div>
 
       <div className="next-actions">
-        <p className="eyebrow">Next practice</p>
-        <h3>Specific next actions</h3>
+        <h3>Before your next session</h3>
         <ol>
           {feedback.nextActions.map((action) => (
             <li key={action}>{action}</li>
@@ -44,6 +49,17 @@ export function FeedbackScorecard({ feedback }: { feedback: Feedback }) {
         </ol>
       </div>
     </section>
+  );
+}
+
+function ScoreDots({ score }: { score: number }) {
+  return (
+    <span className="score-dots" aria-label={`${score} out of 5`}>
+      {[1, 2, 3, 4, 5].map((value) => (
+        <span className={value <= score ? "score-dots__dot score-dots__dot--on" : "score-dots__dot"} key={value} />
+      ))}
+      <span className="score-dots__value" aria-hidden="true">{score}/5</span>
+    </span>
   );
 }
 

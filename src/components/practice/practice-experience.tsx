@@ -118,11 +118,6 @@ export function PracticeExperience({
         onCustomQuestionChange={setCustomQuestion}
         onStart={startInterview}
       />
-      <section className="feature-strip" aria-label="Practice features">
-        <div><span>01</span><strong>Adaptive interviewer</strong><p>One focused follow-up at a time.</p></div>
-        <div><span>02</span><strong>Speak or type</strong><p>Use whichever feels natural.</p></div>
-        <div><span>03</span><strong>Actionable feedback</strong><p>Evidence, gaps, and next moves.</p></div>
-      </section>
     </main>
   );
 }

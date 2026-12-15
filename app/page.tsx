@@ -1,31 +1,48 @@
 import Link from "next/link";
 
+const entries = [
+  {
+    href: "/practice",
+    title: "Run a mock interview",
+    detail: "One question at a time, with follow-ups when an answer is thin. Ends with a scorecard.",
+  },
+  {
+    href: "/example",
+    title: "Study a model answer",
+    detail: "A full answer in seven parts, with the reasoning behind each call.",
+  },
+  {
+    href: "/history",
+    title: "Look back at past sessions",
+    detail: "Scores, transcripts, and the drafts you left halfway.",
+  },
+];
+
 export default function HomePage() {
   return (
     <main className="home-page">
-      <section className="hero">
-        <p className="eyebrow">Your private practice room</p>
-        <h1>Turn PM frameworks into interview muscle memory.</h1>
+      <header className="home-intro">
+        <p className="kicker">Product sense · Analytical thinking</p>
+        <h1>The practice room</h1>
         <p>
-          Practice Product Sense and Analytical Thinking with a Copilot that
-          listens, follows up, and gives concise evidence-based feedback.
+          A place to rehearse PM interviews out loud before they count.
+          Nothing leaves this browser.
         </p>
-        <div className="hero__actions">
-          <Link className="button button--primary" href="/practice">Start practicing →</Link>
-          <Link className="button button--ghost" href="/example">Watch a strong answer</Link>
-        </div>
-      </section>
-      <section className="home-preview">
-        <span className="preview-chip">Live mock interview</span>
-        <article className="message message--interviewer">
-          <div className="message__avatar">AI</div>
-          <div><span>Interviewer</span><p>Which user segment would you prioritize, and why?</p></div>
-        </article>
-        <article className="message message--candidate">
-          <div className="message__avatar">You</div>
-          <div><span>Your answer</span><p>I’d compare segments by reach and how underserved their core need is…</p></div>
-        </article>
-      </section>
+      </header>
+      <ol className="home-index">
+        {entries.map((entry, index) => (
+          <li key={entry.href}>
+            <Link href={entry.href}>
+              <span className="home-index__number">{String(index + 1).padStart(2, "0")}</span>
+              <span className="home-index__text">
+                <strong>{entry.title}</strong>
+                <span>{entry.detail}</span>
+              </span>
+              <span className="home-index__arrow" aria-hidden="true">→</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </main>
   );
 }

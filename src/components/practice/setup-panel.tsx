@@ -36,11 +36,11 @@ export function SetupPanel({
   return (
     <section className="setup-card">
       <div className="setup-card__intro">
-        <p className="eyebrow">Start a mock interview</p>
-        <h1>Practice the conversation, not a memorized script.</h1>
+        <p className="kicker">New session</p>
+        <h1>Pick a question</h1>
         <p>
-          Your Copilot asks one focused question at a time, listens to your
-          answer, and follows up like an interviewer.
+          The interviewer asks one thing at a time and pushes back when an
+          answer is vague. Type, or answer out loud.
         </p>
       </div>
 
@@ -48,13 +48,13 @@ export function SetupPanel({
         <ModeButton
           active={filters.mode === "ps"}
           label="Product Sense"
-          detail="Users → problems → solutions → v1"
+          detail="Users, problems, solutions, a first version"
           onClick={() => onFiltersChange({ mode: "ps" })}
         />
         <ModeButton
           active={filters.mode === "at"}
           label="Analytical Thinking"
-          detail="Metrics → logic → tradeoffs → decision"
+          detail="Goals, metrics, tradeoffs, a decision"
           onClick={() => onFiltersChange({ mode: "at" })}
         />
       </div>
@@ -115,12 +115,12 @@ export function SetupPanel({
               ? customQuestionValid
                 ? "Your question is ready"
                 : "Write at least 4 characters"
-              : `${eligibleCount.toLocaleString()} questions ready`}
+              : `${eligibleCount.toLocaleString()} questions in the pool`}
           </strong>
-          <span>Voice is optional. Typing always works.</span>
+          <span>One is picked at random when you start.</span>
         </div>
         <button className="button button--primary" disabled={startDisabled} onClick={onStart}>
-          Start interview <span aria-hidden="true">→</span>
+          Start interview
         </button>
       </div>
       {questionSource === "bank" && eligibleCount === 0 ? (
