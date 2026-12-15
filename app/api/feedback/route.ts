@@ -1,20 +1,22 @@
 import { NextResponse } from "next/server";
-import { logAiError } from "@/src/ai/errors";
 import { getAiProvider } from "@/src/ai/provider";
+import { invalidRequestResponse, providerErrorResponse } from "@/src/ai/route-errors";
 import { feedbackSchema } from "@/src/ai/schemas";
 import { feedbackRequestSchema } from "@/src/ai/types";
 
 export async function POST(request: Request) {
+  const parsed = feedbackRequestSchema.safeParse(await request.json().catch(() => undefined));
+  if (!parsed.success) return invalidRequestResponse(parsed.error);
+
   try {
-    const input = feedbackRequestSchema.parse(await request.json());
     const { provider, mode } = getAiProvider();
-    const data = feedbackSchema.parse(await provider.generateFeedback(input));
+    const data = feedbackSchema.parse(await provider.generateFeedback(parsed.data));
     return NextResponse.json({ data, providerMode: mode });
   } catch (error) {
-    logAiError("feedback", error);
-    return NextResponse.json(
-      { error: "Feedback could not be generated. Your transcript is safe.", retryable: true },
-      { status: 400 },
+    return providerErrorResponse(
+      "feedback",
+      error,
+      "Feedback could not be generated. Your transcript is safe, so retry.",
     );
   }
 }

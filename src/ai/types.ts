@@ -5,11 +5,12 @@ import type {
   InterviewerTurn,
 } from "./schemas";
 import type { QuestionMode } from "@/src/questions/types";
+import { MAX_ANSWER_CHARS, MAX_TRANSCRIPT_MESSAGES } from "./limits";
 
 export const transcriptMessageSchema = z
   .object({
     role: z.enum(["interviewer", "candidate"]),
-    content: z.string().trim().min(1).max(5_000),
+    content: z.string().trim().min(1).max(MAX_ANSWER_CHARS),
   })
   .strict();
 
@@ -17,7 +18,7 @@ export const interviewContextSchema = z
   .object({
     mode: z.enum(["ps", "at"]),
     question: z.string().trim().min(4).max(1_500),
-    transcript: z.array(transcriptMessageSchema).max(40),
+    transcript: z.array(transcriptMessageSchema).max(MAX_TRANSCRIPT_MESSAGES),
   })
   .strict();
 
