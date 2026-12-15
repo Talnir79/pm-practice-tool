@@ -8,6 +8,8 @@ export interface Question {
   sourceCategory: string;
   company?: string;
   sourceUrl: string;
+  /** Set when the curation step rewrote a vague prompt. */
+  originalPrompt?: string;
 }
 
 export interface QuestionFilters {

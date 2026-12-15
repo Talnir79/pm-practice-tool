@@ -11,7 +11,7 @@ A local-first personal web app for practicing Product Sense (PS) and Analytical 
 - Learn by Example mode with section-by-section pauses, changed assumptions, and follow-up questions
 - Local browser history only; no account or database
 - Automatic deterministic mock fallback when no provider is explicitly selected and no OpenAI key is configured
-- 2,589 deduplicated source questions: 1,570 PS and 1,019 AT
+- 1,971 curated questions: 1,201 PS and 770 AT (cleaned from a 2,589-question source snapshot, plus 112 added questions)
 
 There is no authentication, payment flow, dark mode, PDF upload, Template Coach, or deployment configuration.
 
@@ -73,6 +73,22 @@ pnpm import:questions
 ```
 
 The importer first tries the requested CSV export and then falls back to the public HTML table. It validates the expected headers, maps only clear PS/AT categories, removes duplicate prompts, and writes through a temporary file. A failed request, schema change, or suspiciously small result exits without overwriting the last valid snapshot.
+
+### Curation
+
+The spreadsheet is crowd-sourced, so the raw snapshot (`src/questions/questions.json`) has the same question typed dozens of ways, behavioral questions filed as product sense, and several spellings of each company. The app never reads it directly. `pnpm import:questions` refreshes the raw snapshot and then runs `pnpm curate:questions`, which writes the bank the app uses (`src/questions/bank.json`) and an audit report (`docs/question-bank-audit.md`).
+
+The curation step:
+
+- merges company spellings (for example `facebook`, `FB`, and `META` all become `Meta`)
+- drops entries that aren't interview questions, behavioral questions, and whole interview loops pasted into one cell
+- collapses near-duplicates and keeps the clearest version
+- re-assigns categories with stricter keyword rules
+- applies hand-made decisions from `src/questions/curation/`: `additions.json` (new questions), `rewrites.json` (clearer wording for vague prompts), and `exclusions.json` (one-off drops with a reason)
+
+To change a question by hand, edit the matching curation file and run `pnpm curate:questions`. Don't edit `bank.json` directly; the next run overwrites it.
+
+See `docs/question-bank.md` for the audit findings, the pass/fail criteria for a strong answer, and graded example answers.
 
 ## Evaluation sources
 
