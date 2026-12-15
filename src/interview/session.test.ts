@@ -5,6 +5,7 @@ import {
   appendCandidateTurn,
   appendInterviewerTurn,
   completeInterview,
+  isInterviewWrappedUp,
   createInterviewSession,
 } from "./session";
 
@@ -71,5 +72,21 @@ describe("interview session", () => {
       feedback,
       elapsedSeconds: 420,
     });
+  });
+
+  it("wraps up when the interviewer marks the interview complete", () => {
+    const initial = createInterviewSession(question, "session-1", 1000);
+    const wrapped = appendInterviewerTurn(initial, {
+      phase: "v1",
+      message: "That completes the interview.",
+      progress: 85,
+      waitingForUser: false,
+      isComplete: true,
+      responseType: "complete",
+    });
+
+    expect(wrapped).toMatchObject({ currentPhase: "complete", progress: 100 });
+    expect(isInterviewWrappedUp(wrapped)).toBe(true);
+    expect(isInterviewWrappedUp(initial)).toBe(false);
   });
 });

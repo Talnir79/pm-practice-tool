@@ -57,9 +57,14 @@ export function appendInterviewerTurn(
         phase: turn.phase,
       },
     ],
-    progress: turn.progress,
-    currentPhase: turn.phase,
+    progress: turn.isComplete ? 100 : turn.progress,
+    currentPhase: turn.isComplete ? "complete" : turn.phase,
   };
+}
+
+/** True once the interviewer has wrapped up and only feedback remains. */
+export function isInterviewWrappedUp(session: InterviewSession) {
+  return session.status === "active" && session.currentPhase === "complete";
 }
 
 export function appendCandidateTurn(

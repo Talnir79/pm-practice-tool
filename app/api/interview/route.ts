@@ -1,20 +1,22 @@
 import { NextResponse } from "next/server";
-import { logAiError } from "@/src/ai/errors";
 import { getAiProvider } from "@/src/ai/provider";
+import { invalidRequestResponse, providerErrorResponse } from "@/src/ai/route-errors";
 import { interviewerTurnSchema } from "@/src/ai/schemas";
 import { interviewContextSchema } from "@/src/ai/types";
 
 export async function POST(request: Request) {
+  const parsed = interviewContextSchema.safeParse(await request.json().catch(() => undefined));
+  if (!parsed.success) return invalidRequestResponse(parsed.error);
+
   try {
-    const input = interviewContextSchema.parse(await request.json());
     const { provider, mode } = getAiProvider();
-    const data = interviewerTurnSchema.parse(await provider.nextInterviewTurn(input));
+    const data = interviewerTurnSchema.parse(await provider.nextInterviewTurn(parsed.data));
     return NextResponse.json({ data, providerMode: mode });
   } catch (error) {
-    logAiError("interview", error);
-    return NextResponse.json(
-      { error: "The interviewer could not continue this turn.", retryable: true },
-      { status: 400 },
+    return providerErrorResponse(
+      "interview",
+      error,
+      "The interviewer could not continue this turn. Your answer is saved, so retry.",
     );
   }
 }

@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MAX_ANSWER_CHARS, MAX_TRANSCRIPT_MESSAGES } from "@/src/ai/limits";
 import { providerModeLabel, type ProviderMode } from "@/src/ai/provider-mode";
 import type { Feedback, InterviewerTurn } from "@/src/ai/schemas";
 import {
   appendCandidateTurn,
   appendInterviewerTurn,
   completeInterview,
+  isInterviewWrappedUp,
   type InterviewSession,
 } from "@/src/interview/session";
 import { FeedbackScorecard } from "./feedback-scorecard";
@@ -16,6 +18,36 @@ import { useSpeechRecognition } from "@/src/voice/use-speech-recognition";
 import { useSpeechSynthesis } from "@/src/voice/use-speech-synthesis";
 
 type ApiResult<T> = { data: T; providerMode: ProviderMode };
+type ApiError = { error?: string; retryable?: boolean };
+
+/** What the Retry button should redo: the opening question, the last answer, or the feedback. */
+type FailedAction = "turn" | "answer" | "feedback";
+
+class RequestError extends Error {
+  constructor(message: string, readonly retryable: boolean) {
+    super(message);
+  }
+}
+
+async function postJson<T>(url: string, body: unknown, fallback: string): Promise<ApiResult<T>> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new RequestError("Couldn't reach the app server. Check that it's running, then retry.", true);
+  }
+  const result = (await response.json().catch(() => ({}))) as ApiResult<T> & ApiError;
+  if (!response.ok) throw new RequestError(result.error || fallback, result.retryable ?? true);
+  return result;
+}
+
+function transcriptOf(session: InterviewSession) {
+  return session.messages.map(({ role, content }) => ({ role, content }));
+}
 
 export function InterviewRoom({
   initialSession,
@@ -35,7 +67,7 @@ export function InterviewRoom({
   const [elapsedSeconds, setElapsedSeconds] = useState(initialElapsedSeconds);
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<{ message: string; retryable: boolean; action: FailedAction }>();
   const [providerMode, setProviderMode] = useState<ProviderMode>();
   const openingStarted = useRef(false);
   const exitRequested = useRef(false);
@@ -89,25 +121,29 @@ export function InterviewRoom({
   }, []);
 
   const requestTurn = useCallback(
-    async (nextSession: InterviewSession) => {
+    async (nextSession: InterviewSession, action: FailedAction = "turn") => {
       setBusy(true);
       setError(undefined);
       try {
-        const response = await fetch("/api/interview", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+        const result = await postJson<InterviewerTurn>(
+          "/api/interview",
+          {
             mode: nextSession.mode,
             question: nextSession.question.prompt,
-            transcript: nextSession.messages.map(({ role, content }) => ({ role, content })),
-          }),
-        });
-        const result = (await response.json()) as ApiResult<InterviewerTurn> & { error?: string };
-        if (!response.ok) throw new Error(result.error || "The interviewer could not respond.");
+            transcript: transcriptOf(nextSession),
+          },
+          "The interviewer could not respond.",
+        );
         setProviderMode(result.providerMode);
         updateSession(appendInterviewerTurn(nextSession, result.data));
+        return true;
       } catch (requestError) {
-        setError(requestError instanceof Error ? requestError.message : "The interviewer could not respond.");
+        setError({
+          message: requestError instanceof Error ? requestError.message : "The interviewer could not respond.",
+          retryable: requestError instanceof RequestError ? requestError.retryable : true,
+          action,
+        });
+        return false;
       } finally {
         setBusy(false);
       }
@@ -121,39 +157,70 @@ export function InterviewRoom({
     void requestTurn(session);
   }, [requestTurn, session]);
 
+  const wrappedUp = isInterviewWrappedUp(session);
+  // An answer adds one message and the interviewer's reply adds another.
+  const atMessageLimit = session.messages.length + 2 > MAX_TRANSCRIPT_MESSAGES;
+  const answerTooLong = draft.trim().length > MAX_ANSWER_CHARS;
+  const canAnswer = !wrappedUp && !atMessageLimit;
+
   async function submitAnswer() {
-    if (!draft.trim() || busy) return;
-    const answered = appendCandidateTurn(session, draft);
+    const answer = draft.trim();
+    if (!answer || busy || !canAnswer) return;
+    if (answer.length > MAX_ANSWER_CHARS) {
+      setError({
+        message: `That answer is longer than ${MAX_ANSWER_CHARS.toLocaleString("en-US")} characters. Shorten it and send again.`,
+        retryable: false,
+        action: "answer",
+      });
+      return;
+    }
+    const before = session;
+    const answered = appendCandidateTurn(session, answer);
     setDraft("");
     updateSession(answered);
-    await requestTurn(answered);
+    const ok = await requestTurn(answered, "answer");
+    if (!ok) {
+      // Take the answer back out of the transcript and return it to the text box,
+      // so the user can retry or edit it instead of being stuck with a failed turn.
+      updateSession(before);
+      setDraft((current) => (current.trim() ? `${answer}\n\n${current}` : answer));
+    }
   }
 
   async function finishInterview() {
     setBusy(true);
     setError(undefined);
     try {
-      const response = await fetch("/api/feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const result = await postJson<Feedback>(
+        "/api/feedback",
+        {
           mode: session.mode,
           question: session.question.prompt,
-          transcript: session.messages.map(({ role, content }) => ({ role, content })),
-        }),
-      });
-      const result = (await response.json()) as ApiResult<Feedback> & { error?: string };
-      if (!response.ok) throw new Error(result.error || "Feedback could not be generated.");
+          transcript: transcriptOf(session),
+        },
+        "Feedback could not be generated.",
+      );
       if (exitRequested.current) return;
       setProviderMode(result.providerMode);
       const completed = completeInterview(session, result.data, elapsedSeconds);
       updateSession(completed);
       if (typeof window !== "undefined") saveCompletedPractice(window.localStorage, completed);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Feedback could not be generated.");
+      setError({
+        message: requestError instanceof Error ? requestError.message : "Feedback could not be generated.",
+        retryable: requestError instanceof RequestError ? requestError.retryable : true,
+        action: "feedback",
+      });
     } finally {
       setBusy(false);
     }
+  }
+
+  function retryFailedAction() {
+    if (!error) return;
+    if (error.action === "feedback") void finishInterview();
+    else if (error.action === "answer") void submitAnswer();
+    else void requestTurn(session);
   }
 
   function saveAndExit() {
@@ -187,7 +254,7 @@ export function InterviewRoom({
         </div>
         <div className="progress-card">
           <span>Current section</span>
-          <strong>{session.currentPhase === "opening" ? "Getting ready" : titleCase(session.currentPhase)}</strong>
+          <strong>{session.currentPhase === "opening" ? "Getting ready" : wrappedUp ? "Wrapped up" : titleCase(session.currentPhase)}</strong>
           <div className="progress-track"><span style={{ width: `${session.progress}%` }} /></div>
           <small>{session.progress}% complete</small>
         </div>
@@ -234,11 +301,28 @@ export function InterviewRoom({
 
         {error ? (
           <div className="inline-alert inline-alert--error" role="alert">
-            <span>{error}</span>
-            <button onClick={() => requestTurn(session)}>Retry</button>
+            <span>{error.message}</span>
+            {error.retryable ? (
+              <button onClick={retryFailedAction} disabled={busy}>Retry</button>
+            ) : null}
           </div>
         ) : null}
 
+        {!canAnswer ? (
+          <div className="answer-composer wrap-up" role="status">
+            <p>
+              {wrappedUp
+                ? "The interviewer has wrapped up. Get your feedback when you're ready."
+                : `This interview has reached the ${MAX_TRANSCRIPT_MESSAGES}-message limit. End it to get your feedback.`}
+            </p>
+            <div className="composer-actions">
+              <span />
+              <button className="button button--primary" onClick={finishInterview} disabled={busy}>
+                Get my feedback <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        ) : (
         <div className="answer-composer">
           <label htmlFor="candidate-answer">Your answer</label>
           <textarea
@@ -274,13 +358,20 @@ export function InterviewRoom({
               <button className="button button--ghost" onClick={finishInterview} disabled={busy || session.messages.length === 0}>
                 End interview
               </button>
-              <button className="button button--primary" onClick={submitAnswer} disabled={busy || !draft.trim()}>
+              <button className="button button--primary" onClick={submitAnswer} disabled={busy || !draft.trim() || answerTooLong}>
                 Send answer <span aria-hidden="true">↑</span>
               </button>
             </div>
           </div>
+          {draft.length > MAX_ANSWER_CHARS * 0.8 ? (
+            <p className={answerTooLong ? "voice-error" : "char-count"} role="status">
+              {draft.trim().length.toLocaleString("en-US")} / {MAX_ANSWER_CHARS.toLocaleString("en-US")} characters
+              {answerTooLong ? ". Shorten your answer to send it." : ""}
+            </p>
+          ) : null}
           {recognition.error ? <p className="voice-error" role="status">{recognition.error}</p> : null}
         </div>
+        )}
       </section>
     </main>
   );

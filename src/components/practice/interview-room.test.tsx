@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MAX_ANSWER_CHARS, MAX_TRANSCRIPT_MESSAGES } from "@/src/ai/limits";
 import type { Feedback } from "@/src/ai/schemas";
 import { createInterviewSession, type InterviewSession } from "@/src/interview/session";
 import { HISTORY_KEY, loadHistory, loadPracticeDraft } from "@/src/history/storage";
@@ -26,8 +27,9 @@ const feedback: Feedback = {
 
 const onPracticeAnother = vi.fn();
 
-function jsonResponse(body: unknown) {
+function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
+    status,
     headers: { "Content-Type": "application/json" },
   });
 }
@@ -49,8 +51,11 @@ function activeSession(): InterviewSession {
   };
 }
 
-function renderRoom({ initialElapsedSeconds = 0, initialDraft = "" } = {}) {
-  const initialSession = activeSession();
+function renderRoom({
+  initialElapsedSeconds = 0,
+  initialDraft = "",
+  initialSession = activeSession(),
+}: { initialElapsedSeconds?: number; initialDraft?: string; initialSession?: InterviewSession } = {}) {
   return render(
     <InterviewRoom
       initialSession={initialSession}
@@ -163,5 +168,73 @@ describe("InterviewRoom", () => {
       activityType: "practice",
       status: "in-progress",
     });
+  });
+
+  it("retries the feedback request, not a new interviewer turn, after feedback fails", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.mocked(fetch);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ error: "Gemini is busy.", retryable: true }, 503))
+      .mockResolvedValueOnce(jsonResponse({ data: feedback, providerMode: "gemini" }));
+    renderRoom();
+
+    await user.click(screen.getByRole("button", { name: /end interview/i }));
+    await user.click(await screen.findByRole("button", { name: /retry/i }));
+    await screen.findByRole("button", { name: /practice another question/i });
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/feedback", "/api/feedback"]);
+  });
+
+  it("puts a failed answer back in the text box instead of leaving the interview stuck", async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({ error: "The interviewer could not continue this turn.", retryable: true }, 502),
+    );
+    renderRoom({ initialDraft: "My answer" });
+
+    await user.click(screen.getByRole("button", { name: /send answer/i }));
+    await screen.findByRole("alert");
+
+    expect(screen.getByLabelText("Your answer")).toHaveValue("My answer");
+    expect(screen.queryByText("My answer", { selector: "p" })).not.toBeInTheDocument();
+  });
+
+  it("hides Retry when the server says retrying cannot help", async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({ error: "Gemini isn't set up yet.", retryable: false }, 500),
+    );
+    renderRoom({ initialDraft: "My answer" });
+
+    await user.click(screen.getByRole("button", { name: /send answer/i }));
+
+    expect(await screen.findByText("Gemini isn't set up yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /retry/i })).not.toBeInTheDocument();
+  });
+
+  it("blocks sending an answer that is over the length limit", () => {
+    renderRoom({ initialDraft: "a".repeat(MAX_ANSWER_CHARS + 1) });
+
+    expect(screen.getByRole("button", { name: /send answer/i })).toBeDisabled();
+    expect(screen.getByText(/shorten your answer/i)).toBeInTheDocument();
+  });
+
+  it("offers feedback once the interviewer wraps up", () => {
+    renderRoom({ initialSession: { ...activeSession(), currentPhase: "complete", progress: 100 } });
+
+    expect(screen.queryByLabelText("Your answer")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /get my feedback/i })).toBeEnabled();
+  });
+
+  it("asks for feedback instead of answers at the message limit", () => {
+    const messages = Array.from({ length: MAX_TRANSCRIPT_MESSAGES - 1 }, (_, index) => ({
+      id: `m-${index}`,
+      role: index % 2 === 0 ? ("interviewer" as const) : ("candidate" as const),
+      content: "ok",
+    }));
+    renderRoom({ initialSession: { ...activeSession(), messages } });
+
+    expect(screen.getByText(/message limit/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /get my feedback/i })).toBeEnabled();
   });
 });

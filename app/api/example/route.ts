@@ -4,6 +4,7 @@ import { getAiProvider } from "@/src/ai/provider";
 import { validateExampleWalkthrough } from "@/src/ai/schemas";
 import { exampleRequestSchema } from "@/src/ai/types";
 import { classifyExampleError } from "@/src/ai/quota";
+import { MISSING_KEY_MESSAGE } from "@/src/ai/route-errors";
 
 export async function POST(request: Request) {
   const parsed = exampleRequestSchema.safeParse(await request.json().catch(() => undefined));
@@ -26,6 +27,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ data, providerMode: mode });
   } catch (error) {
     logAiError("example", error);
+    if (error instanceof Error && error.message.includes("GEMINI_API_KEY")) {
+      return NextResponse.json(
+        { error: MISSING_KEY_MESSAGE, errorKind: "generic", retryable: false },
+        { status: 500 },
+      );
+    }
     const classified = classifyExampleError(error);
     if (classified.kind === "free-tier-unavailable") {
       return NextResponse.json(

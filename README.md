@@ -10,7 +10,7 @@ A local-first personal web app for practicing Product Sense (PS) and Analytical 
 - Concise rubric feedback: dimension scores, evidence, improvements, and 2–3 next actions
 - Learn by Example mode with section-by-section pauses, changed assumptions, and follow-up questions
 - Local browser history only; no account or database
-- Automatic deterministic mock fallback when no provider is explicitly selected and no OpenAI key is configured
+- Runs on the Gemini free tier only, so practice never triggers paid API calls
 - 2,589 deduplicated source questions: 1,570 PS and 1,019 AT
 
 There is no authentication, payment flow, dark mode, PDF upload, Template Coach, or deployment configuration.
@@ -28,33 +28,26 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Add your Gemini API key to `.env.local` (get a free one at [Google AI Studio](https://aistudio.google.com/apikey)), then open [http://localhost:3000](http://localhost:3000).
 
-The app works immediately in mock mode. Mock mode exercises the full interview UX but does not meaningfully evaluate arbitrary answers.
+The app needs a Gemini key to run interviews, feedback, and examples. Without one, it shows a setup message instead of starting.
 
 ## AI provider configuration
 
-Set these server-side variables in `.env.local`. For Gemini, use:
+The app runs on the Gemini free tier only, on purpose, so practice never creates paid API calls. Set these server-side variables in `.env.local`:
 
 ```dotenv
-AI_PROVIDER=gemini
 GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-3.5-flash
 ```
 
-For OpenAI, use:
+`GEMINI_MODEL` is optional. `AI_PROVIDER` can be left empty or set to `gemini`; any other value is rejected. When Gemini is overloaded, the app retries once and then falls back to a lighter Gemini model. The OpenAI and mock providers remain in `src/ai/providers/` but are not used.
 
-```dotenv
-AI_PROVIDER=openai
-OPENAI_API_KEY=your_key_here
-OPENAI_MODEL=gpt-5-mini
-```
+Gemini runs only in Next.js server route handlers, the API key is never sent to the browser, and every response is validated with the Zod schemas before it reaches the UI.
 
-`OPENAI_MODEL` is optional and defaults to `gpt-5-mini`.
+## Interview limits
 
-`AI_PROVIDER` accepts `gemini`, `openai`, or `mock`. An explicit remote provider selection requires its matching API key and fails clearly when the key is missing. If `AI_PROVIDER` is absent, the legacy behavior remains: OpenAI is used when `OPENAI_API_KEY` exists; otherwise, the deterministic local mock provider is used.
-
-Both remote providers run only in Next.js server route handlers, and API keys are never returned to the browser. Gemini output and OpenAI output are both validated with the existing Zod schemas before returning to the UI.
+An answer can be up to 5,000 characters (about four minutes of speaking), and an interview can hold up to 100 messages. The answer box shows a counter as you near the limit, and at the message limit it asks you to end the interview and get feedback. Both limits live in `src/ai/limits.ts`.
 
 ## Question data and refresh behavior
 
@@ -104,7 +97,7 @@ pnpm build        # production build
 ## Known limitations
 
 - AI feedback is practice guidance, not an objective hiring decision.
-- Mock mode cannot meaningfully grade arbitrary answers.
+- A Gemini API key is required; there is no offline mode.
 - Browser speech recognition support and permission behavior vary.
 - The committed question snapshot can become stale until refreshed.
 - This version uses text transcription rather than realtime speech-to-speech interviewing.

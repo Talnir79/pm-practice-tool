@@ -241,6 +241,8 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 .mic-button > span { color: var(--danger); }
 .mic-button--active { background: #fff0ec; border-radius: 999px; color: var(--danger); }
 .voice-error { color: var(--danger); font-size: 11px; margin: 10px 5px 0; }
+.char-count { color: var(--muted, inherit); font-size: 11px; margin: 10px 5px 0; opacity: 0.75; }
+.wrap-up p { font-size: 14px; font-weight: 600; margin: 0 0 12px; }
 .inline-alert { background: var(--coral); border-radius: var(--radius-sm); color: var(--coral-ink); font-size: 12px; font-weight: 700; margin: 18px 0 0; padding: 12px 14px; }
 .inline-alert--error { align-items: center; display: flex; justify-content: space-between; margin: 0 0 16px; }
 .inline-alert button { background: transparent; border: 0; color: inherit; cursor: pointer; font-weight: 800; text-decoration: underline; }
