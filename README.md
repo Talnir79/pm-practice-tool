@@ -13,7 +13,7 @@ A local-first personal web app for practicing Product Sense (PS) and Analytical 
 - Automatic deterministic mock fallback when no provider is explicitly selected and no OpenAI key is configured
 - 2,589 deduplicated source questions: 1,570 PS and 1,019 AT
 
-There is no authentication, payment flow, dark mode, PDF upload, Template Coach, or deployment configuration.
+Access is locked behind Google sign-in with an email allowlist (see below). There is no payment flow, dark mode, PDF upload, Template Coach, or deployment configuration.
 
 ## Requirements
 
@@ -55,6 +55,18 @@ OPENAI_MODEL=gpt-5-mini
 `AI_PROVIDER` accepts `gemini`, `openai`, or `mock`. An explicit remote provider selection requires its matching API key and fails clearly when the key is missing. If `AI_PROVIDER` is absent, the legacy behavior remains: OpenAI is used when `OPENAI_API_KEY` exists; otherwise, the deterministic local mock provider is used.
 
 Both remote providers run only in Next.js server route handlers, and API keys are never returned to the browser. Gemini output and OpenAI output are both validated with the existing Zod schemas before returning to the UI.
+
+## Access: Google sign-in with an allowlist
+
+Every page and API route requires sign-in. Google confirms who you are; `ALLOWED_EMAILS` decides who gets in. Any other Google account is turned away, so nobody else can spend the AI quota.
+
+Set these in Vercel (Project → Settings → Environment Variables):
+
+- `AUTH_SECRET`: a random string. Generate one with `npx auth secret` or `openssl rand -base64 32`.
+- `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`: from a Google Cloud OAuth client (type "Web application") whose authorized redirect URI is `https://<your-domain>/api/auth/callback/google`.
+- `ALLOWED_EMAILS`: comma-separated Google accounts allowed in. Empty means nobody gets in.
+
+Local `pnpm dev` skips sign-in when `AUTH_GOOGLE_ID` is empty, so you can still work offline. Production never skips it.
 
 ## Question data and refresh behavior
 
