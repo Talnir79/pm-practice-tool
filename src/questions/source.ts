@@ -1,10 +1,12 @@
-import rawQuestions from "./questions.json";
+// bank.json is the cleaned bank built by `pnpm curate:questions` from the raw
+// spreadsheet snapshot in questions.json. See docs/question-bank-audit.md.
+import bankQuestions from "./bank.json";
 import type { Question } from "./types";
 
 export const QUESTION_SOURCE_URL =
   "https://docs.google.com/spreadsheets/d/1rz10oEeLx-eGnilahKczYPhGfCUzIEKL-xRnjoQ-SX4/edit?gid=1024620532#gid=1024620532";
 
-export const questions = rawQuestions as Question[];
+export const questions = bankQuestions as Question[];
 
 export const questionCategories = {
   ps: [...new Set(questions.filter((question) => question.mode === "ps").map((question) => question.category))].sort(),

@@ -1,0 +1,898 @@
+[
+  {
+    "id": "cur-ps-001",
+    "prompt": "Design an AI assistant that helps small restaurant owners run their business.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-002",
+    "prompt": "Design an AI tutor for high school students preparing for exams.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-003",
+    "prompt": "Design an AI product that helps caregivers look after an aging parent.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-004",
+    "prompt": "Design an AI feature for a photo app that helps families preserve memories.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-005",
+    "prompt": "Design an AI travel planner. What would make someone trust it to book a trip?",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-006",
+    "prompt": "Design an AI agent that handles household admin: bills, appointments, and paperwork.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-007",
+    "prompt": "Design an AI coding assistant for people who have never written code.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-008",
+    "prompt": "Design a voice-first AI companion for people who live alone.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-009",
+    "prompt": "Design an AI product for doctors that reduces time spent on documentation.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-010",
+    "prompt": "Design an AI feature for a job marketplace that helps candidates and recruiters find each other.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-011",
+    "prompt": "Design smart glasses for people who work on their feet all day.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-012",
+    "prompt": "Design a product that helps people tell whether an image or video is AI-generated.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-013",
+    "prompt": "How would you improve ChatGPT for people who use it at work every day?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-014",
+    "prompt": "An AI chat product has great first-week usage but most users stop after a month. How would you improve it?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-015",
+    "prompt": "How would you improve Google Search now that many people ask AI chatbots instead?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-016",
+    "prompt": "How would you improve a meeting notes assistant that users say produces summaries they don't trust?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-017",
+    "prompt": "How would you improve AI customer support bots so customers stop asking for a human right away?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-018",
+    "prompt": "How would you improve onboarding for a general-purpose AI assistant for first-time users?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-019",
+    "prompt": "How would you improve Spotify for people who listen mostly to podcasts?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-020",
+    "prompt": "How would you improve the experience of returning an online purchase?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-021",
+    "prompt": "How would you improve Airbnb for guests traveling with kids?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-022",
+    "prompt": "How would you improve LinkedIn for people who were just laid off?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-023",
+    "prompt": "How would you improve Duolingo for adults who want to have real conversations?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-024",
+    "prompt": "How would you improve the experience of renting an apartment for the first time?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-025",
+    "prompt": "How would you improve Google Calendar for teams spread across time zones?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-026",
+    "prompt": "How would you improve a public library's digital experience?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-027",
+    "prompt": "How would you improve the hospital discharge experience for patients and families?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-028",
+    "prompt": "How would you improve WhatsApp for small business owners?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-029",
+    "prompt": "How would you improve YouTube for teachers who use it in class?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-030",
+    "prompt": "How would you improve Strava for beginners who feel intimidated?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-031",
+    "prompt": "How would you improve the experience of splitting expenses with roommates?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-032",
+    "prompt": "How would you improve Uber for riders at a crowded airport pickup?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-033",
+    "prompt": "Design a product that helps first-generation college students navigate their first year.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-034",
+    "prompt": "Design a product for people managing a chronic illness.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-035",
+    "prompt": "Design a product that helps neighbors share tools and household items.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-036",
+    "prompt": "Design a product for freelancers who struggle with irregular income.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-037",
+    "prompt": "Design a product that helps people prepare for a natural disaster.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-038",
+    "prompt": "Design a product for remote workers who feel lonely.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-039",
+    "prompt": "Design a product that helps new immigrants settle into a new country.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-040",
+    "prompt": "Design a product that helps people reduce food waste at home.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-041",
+    "prompt": "Should Spotify build an audiobook subscription separate from music? Make a recommendation.",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-042",
+    "prompt": "Netflix is considering live sports. Should it go all in? Make a recommendation.",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-043",
+    "prompt": "Should Airbnb launch a long-term rental product for stays of six months or more?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-044",
+    "prompt": "You're the PM for a popular note-taking app. A large AI company launches a free competitor. What do you do?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-045",
+    "prompt": "Should Duolingo expand beyond languages into other subjects? Which one first, and why?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-046",
+    "prompt": "Uber is considering entering the healthcare transportation market. Should it?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-047",
+    "prompt": "Should a mid-sized e-commerce company build its own AI shopping assistant or partner with an AI company?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-048",
+    "prompt": "Why did Apple build its own chips instead of buying them? What does that tell you about its strategy?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-049",
+    "prompt": "Why does Google offer Gmail for free? What would happen if it started charging?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-050",
+    "prompt": "Should Instagram launch a paid tier with no ads? Make a recommendation.",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-051",
+    "prompt": "You're the PM for a ride-sharing app in a market where a competitor just cut prices by 30%. How do you respond?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-052",
+    "prompt": "Should Zoom build an email and calendar product? Why or why not?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-053",
+    "prompt": "A grocery delivery app is profitable in cities but losing money in suburbs. What should it do?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-054",
+    "prompt": "Should a fitness app company build its own hardware wearable?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-055",
+    "prompt": "Pick a product you think is losing to a competitor. What strategy would you use to win back users?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-056",
+    "prompt": "How should a newspaper company respond to readers getting news from AI chatbots?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-057",
+    "prompt": "You're the PM for a free consumer app with 50 million users and no revenue. How would you monetize it?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-058",
+    "prompt": "Should Slack build features for consumers, not just companies?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-059",
+    "prompt": "Which new market should Stripe enter next? Make a case for one.",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-060",
+    "prompt": "Should a dating app use AI to write messages for users? Weigh the upside and the risks.",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-ps-061",
+    "prompt": "How would you improve Claude.ai for new users?",
+    "mode": "ps",
+    "category": "Improve a product",
+    "sourceCategory": "Curated",
+    "company": "Anthropic",
+    "sourceUrl": "https://igotanoffer.com/en/advice/ai-product-sense-interview"
+  },
+  {
+    "id": "cur-ps-062",
+    "prompt": "If you were PM for Claude Code, what would you prioritize in the next six months?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "company": "Anthropic",
+    "sourceUrl": "https://igotanoffer.com/en/advice/ai-product-sense-interview"
+  },
+  {
+    "id": "cur-ps-063",
+    "prompt": "Design a product to help enterprises build safely on top of Claude.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "company": "Anthropic",
+    "sourceUrl": "https://igotanoffer.com/en/advice/ai-product-sense-interview"
+  },
+  {
+    "id": "cur-ps-064",
+    "prompt": "What industry could benefit most from enterprise ChatGPT?",
+    "mode": "ps",
+    "category": "Product strategy",
+    "sourceCategory": "Curated",
+    "company": "OpenAI",
+    "sourceUrl": "https://igotanoffer.com/en/advice/ai-product-sense-interview"
+  },
+  {
+    "id": "cur-ps-065",
+    "prompt": "Design a smart fridge for Google.",
+    "mode": "ps",
+    "category": "Design a product",
+    "sourceCategory": "Curated",
+    "company": "Google",
+    "sourceUrl": "https://igotanoffer.com/en/advice/ai-product-sense-interview"
+  },
+  {
+    "id": "cur-at-066",
+    "prompt": "You are a Meta PM for AI chat. How would you define success and set goals for it?",
+    "mode": "at",
+    "category": "Goal setting",
+    "sourceCategory": "Curated",
+    "company": "Meta",
+    "sourceUrl": "https://igotanoffer.com/en/advice/ai-product-sense-interview"
+  },
+  {
+    "id": "cur-at-067",
+    "prompt": "You're the sole PM for Zoom. An AI feature now sends meeting transcripts to all invitees, and meeting attendance drops. What do you do?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "company": "Zoom",
+    "sourceUrl": "https://igotanoffer.com/en/advice/ai-product-sense-interview"
+  },
+  {
+    "id": "cur-at-068",
+    "prompt": "What goal would you set for an AI-only social network that OpenAI is building?",
+    "mode": "at",
+    "category": "Goal setting",
+    "sourceCategory": "Curated",
+    "company": "OpenAI",
+    "sourceUrl": "https://igotanoffer.com/en/advice/ai-product-sense-interview"
+  },
+  {
+    "id": "cur-at-069",
+    "prompt": "Daily active users of a food delivery app dropped 8% week over week. How would you find the cause?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-070",
+    "prompt": "Average session length on a video app went up 15% but daily active users fell. What's going on?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-071",
+    "prompt": "Checkout conversion on an e-commerce site dropped 5% overnight. Walk through your diagnosis.",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-072",
+    "prompt": "New user sign-ups for a fintech app fell 20% this month. How would you investigate?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-073",
+    "prompt": "The share of rides canceled by drivers on a ride-sharing app doubled in one city. Why might that be?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-074",
+    "prompt": "Messages sent per user on a chat app declined 3% a month for six months. How would you diagnose it?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-075",
+    "prompt": "Thumbs-down ratings on an AI assistant's answers rose 25% after a model update. How would you investigate?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-076",
+    "prompt": "Search usage inside a shopping app dropped 10%, but purchases stayed flat. What happened?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-077",
+    "prompt": "Notification opt-outs for a social app spiked last week. Diagnose the cause.",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-078",
+    "prompt": "Week-one retention for a meditation app fell from 40% to 32%. Where do you start?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-079",
+    "prompt": "Support tickets for a banking app doubled after a redesign launched. How would you investigate?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-080",
+    "prompt": "Listings created on a marketplace dropped 12%, but buyers are browsing more than ever. What's going on?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-081",
+    "prompt": "Average order value on a grocery app rose 10% while order count fell 10%. Is this good or bad? Investigate.",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-082",
+    "prompt": "Watch time on short videos is up, but long-form watch time is down. Diagnose it and say whether to act.",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-083",
+    "prompt": "An AI coding assistant's suggestion acceptance rate dropped from 30% to 22%. How would you find out why?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-084",
+    "prompt": "Bookings on a travel app are down 15% year over year in one country only. How would you investigate?",
+    "mode": "at",
+    "category": "Diagnosis",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-085",
+    "prompt": "An A/B test of a new onboarding flow lifts sign-ups 6% but lowers week-four retention 2%. Do you ship it?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-086",
+    "prompt": "You ran an experiment on a new feed ranking. Engagement is up, but reports of low-quality content are up too. What do you decide?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-087",
+    "prompt": "How would you design an experiment to test whether showing prices with fees included increases bookings?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-088",
+    "prompt": "Your experiment shows a big win in week one that fades by week three. How do you interpret it, and what do you recommend?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-089",
+    "prompt": "How would you test a new feature on a two-sided marketplace where treating buyers also affects sellers?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-090",
+    "prompt": "An A/B test of a new AI writing feature shows no change in your main metric. Do you kill it?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-091",
+    "prompt": "How would you test whether a free trial or a freemium plan works better for a productivity app?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-092",
+    "prompt": "Your test result is statistically significant but the effect is tiny. Do you ship? What else would you check?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-093",
+    "prompt": "How would you measure the impact of a feature you can't A/B test, like a brand redesign?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-094",
+    "prompt": "An experiment lifts revenue 4% in the US but lowers it 2% in India. What do you recommend?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-095",
+    "prompt": "How would you design an experiment to decide how many ads to show in a feed?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-096",
+    "prompt": "You want to test a new ranking model for an AI assistant's answers. How would you design the evaluation, both offline and online?",
+    "mode": "at",
+    "category": "Experimentation",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-097",
+    "prompt": "Your team can either improve search quality or launch a recommendations feature this quarter. Which one, and why?",
+    "mode": "at",
+    "category": "Tradeoffs",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-098",
+    "prompt": "Stories are growing, but they're pulling time away from the main feed, where most ad revenue comes from. What do you do?",
+    "mode": "at",
+    "category": "Tradeoffs",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-099",
+    "prompt": "An AI feature delights power users but costs ten times more per query than your current product. How do you decide whether to keep it?",
+    "mode": "at",
+    "category": "Tradeoffs",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-100",
+    "prompt": "Should a marketplace raise its fee by 2% if it expects some sellers to leave? How would you decide?",
+    "mode": "at",
+    "category": "Tradeoffs",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-101",
+    "prompt": "You can make an AI assistant faster or more accurate this quarter, not both. Which one, and how do you decide?",
+    "mode": "at",
+    "category": "Tradeoffs",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-102",
+    "prompt": "Adding a mandatory phone number at sign-up cuts spam accounts 40% but lowers sign-ups 8%. Do you keep it?",
+    "mode": "at",
+    "category": "Tradeoffs",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-103",
+    "prompt": "Notifications drive 20% of daily active users but are the top reason people uninstall. How do you balance them?",
+    "mode": "at",
+    "category": "Tradeoffs",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-104",
+    "prompt": "A creator tool increases posts but lowers the average quality of content. How do you weigh the two?",
+    "mode": "at",
+    "category": "Tradeoffs",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-105",
+    "prompt": "How would you measure the success of an AI assistant built into a word processor?",
+    "mode": "at",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-106",
+    "prompt": "What north star metric would you pick for an AI customer support agent? What guardrails would you add?",
+    "mode": "at",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-107",
+    "prompt": "How would you measure whether an AI coding assistant actually makes engineers more productive?",
+    "mode": "at",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-108",
+    "prompt": "Define success metrics for a buy now, pay later product at checkout.",
+    "mode": "at",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-109",
+    "prompt": "How would you measure the health of a two-sided marketplace for home cleaning services?",
+    "mode": "at",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-110",
+    "prompt": "What goals would you set for the first year of a new podcast feature on a music app?",
+    "mode": "at",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-111",
+    "prompt": "How would you measure the success of an app's accessibility features?",
+    "mode": "at",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  },
+  {
+    "id": "cur-at-112",
+    "prompt": "How would you measure success for a feature that warns users about likely scam messages?",
+    "mode": "at",
+    "sourceCategory": "Curated",
+    "sourceUrl": "https://github.com/Talnir79/pm-practice-tool/blob/main/docs/question-bank.md"
+  }
+]
