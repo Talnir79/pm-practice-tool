@@ -234,7 +234,7 @@ export function InterviewRoom({
       <main className="practice-page practice-page--feedback">
         <FeedbackScorecard feedback={session.feedback} />
         <button className="button button--primary practice-again" onClick={onPracticeAnother}>
-          Practice another question <span aria-hidden="true">→</span>
+          Practice another question
         </button>
       </main>
     );
@@ -245,7 +245,7 @@ export function InterviewRoom({
       <aside className="interview-rail">
         <button className="back-link" onClick={saveAndExit}>← Save &amp; exit</button>
         <div className="timer-card">
-          <span>Elapsed time</span>
+          <span>Time</span>
           <strong>{formatTime(elapsedSeconds)}</strong>
           <div>
             <button onClick={() => setPaused((value) => !value)}>{paused ? "Resume" : "Pause"}</button>
@@ -253,10 +253,18 @@ export function InterviewRoom({
           </div>
         </div>
         <div className="progress-card">
-          <span>Current section</span>
-          <strong>{session.currentPhase === "opening" ? "Getting ready" : wrappedUp ? "Wrapped up" : titleCase(session.currentPhase)}</strong>
-          <div className="progress-track"><span style={{ width: `${session.progress}%` }} /></div>
-          <small>{session.progress}% complete</small>
+          <span>Where you are</span>
+          <strong>{session.currentPhase === "opening" ? "Getting started" : wrappedUp ? "Wrapped up" : titleCase(session.currentPhase)}</strong>
+          <ol className="phase-list" aria-label="Interview sections">
+            {phasesFor(session.mode).map((phase) => {
+              const state = phaseState(phase.id, session, wrappedUp);
+              return (
+                <li className={`phase-list__item phase-list__item--${state}`} key={phase.id}>
+                  {phase.label}
+                </li>
+              );
+            })}
+          </ol>
         </div>
         <div className="mode-note">
           <span className="status-dot" />
@@ -282,21 +290,18 @@ export function InterviewRoom({
             disabled={!speech.supported}
             type="button"
           >
-            {speech.speaking ? "■" : "◖"}
+            {speech.speaking ? "Stop" : "Read aloud"}
           </button>
         </header>
 
         <div className="conversation" aria-live="polite">
           {session.messages.map((message) => (
             <article className={`message message--${message.role}`} key={message.id}>
-              <div className="message__avatar" aria-hidden="true">{message.role === "interviewer" ? "AI" : "You"}</div>
-              <div>
-                <span>{message.role === "interviewer" ? "Interviewer" : "Your answer"}</span>
-                <p>{message.content}</p>
-              </div>
+              <span className="message__speaker">{message.role === "interviewer" ? "Interviewer" : "You"}</span>
+              <p>{message.content}</p>
             </article>
           ))}
-          {busy ? <p className="thinking"><span /> Interviewer is thinking…</p> : null}
+          {busy ? <p className="thinking"><span /><span /><span /> Interviewer is thinking…</p> : null}
         </div>
 
         {error ? (
@@ -318,7 +323,7 @@ export function InterviewRoom({
             <div className="composer-actions">
               <span />
               <button className="button button--primary" onClick={finishInterview} disabled={busy}>
-                Get my feedback <span aria-hidden="true">→</span>
+                Get my feedback
               </button>
             </div>
           </div>
@@ -327,7 +332,7 @@ export function InterviewRoom({
           <label htmlFor="candidate-answer">Your answer</label>
           <textarea
             id="candidate-answer"
-            placeholder="Type your answer here, or use the microphone…"
+            placeholder="Think out loud. Structure beats speed."
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -346,20 +351,20 @@ export function InterviewRoom({
                   }
                   type="button"
                 >
-                  <span aria-hidden="true">●</span>
+                  <span aria-hidden="true" />
                   {recognition.status === "listening" ? "Stop listening" : "Answer by voice"}
                 </button>
               ) : (
-                <span>Voice isn’t supported here — typing works.</span>
+                <span>Voice isn’t available in this browser.</span>
               )}
-              <span>⌘ + Enter to send</span>
+              <span className="kbd-hint"><kbd>⌘</kbd><kbd>Enter</kbd> to send</span>
             </div>
             <div>
               <button className="button button--ghost" onClick={finishInterview} disabled={busy || session.messages.length === 0}>
                 End interview
               </button>
               <button className="button button--primary" onClick={submitAnswer} disabled={busy || !draft.trim() || answerTooLong}>
-                Send answer <span aria-hidden="true">↑</span>
+                Send answer
               </button>
             </div>
           </div>
@@ -385,4 +390,43 @@ function formatTime(totalSeconds: number) {
 
 function titleCase(value: string) {
   return value.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+const PHASES: Record<InterviewSession["mode"], { id: string; label: string; aliases?: string[] }[]> = {
+  ps: [
+    { id: "assumptions", label: "Assumptions" },
+    { id: "motivation", label: "Goal" },
+    { id: "segmentation", label: "Users" },
+    { id: "problem", label: "Problems" },
+    { id: "solution", label: "Solutions" },
+    { id: "v1", label: "First version" },
+  ],
+  at: [
+    { id: "framing", label: "Framing" },
+    { id: "ecosystem", label: "Ecosystem" },
+    { id: "metrics", label: "Metrics", aliases: ["north-star", "metric-tree"] },
+    { id: "logic", label: "Logic" },
+    { id: "tradeoffs", label: "Tradeoffs" },
+    { id: "recommendation", label: "Decision" },
+  ],
+};
+
+function phasesFor(mode: InterviewSession["mode"]) {
+  return PHASES[mode] ?? [];
+}
+
+/** Marks a section as done, current, or still ahead, based on the phases the interviewer has visited. */
+function phaseState(id: string, session: InterviewSession, wrappedUp: boolean) {
+  const phases = phasesFor(session.mode);
+  const indexOf = (phase: string) =>
+    phases.findIndex((item) => item.id === phase || item.aliases?.includes(phase));
+  const current = indexOf(session.currentPhase);
+  const visited = session.messages
+    .map((message) => indexOf(message.phase ?? ""))
+    .filter((index) => index >= 0);
+  const furthest = Math.max(current, ...visited, -1);
+  const own = indexOf(id);
+  if (wrappedUp || session.status === "complete") return "done";
+  if (own === current) return "current";
+  return own < furthest || (current >= 0 && own < current) ? "done" : "ahead";
 }

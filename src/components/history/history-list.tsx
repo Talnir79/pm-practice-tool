@@ -44,7 +44,7 @@ export function HistoryList() {
   return (
     <main className="history-page">
       <header className="page-heading">
-        <div><p className="eyebrow">Local activity log</p><h1>Your interview history</h1><p>Stored only in this browser.</p></div>
+        <div><p className="kicker">History</p><h1>Past sessions</h1><p>Saved in this browser only. Clearing site data erases them.</p></div>
         {items.length ? (
           confirmingClear ? (
             <div className="clear-confirm"><span>Clear all local activity?</span><button onClick={clear}>Yes, clear</button><button onClick={() => setConfirmingClear(false)}>Cancel</button></div>
@@ -53,7 +53,7 @@ export function HistoryList() {
       </header>
 
       {items.length === 0 ? (
-        <section className="empty-state"><span aria-hidden="true">◎</span><h2>No saved activities yet</h2><p>Saved practices and Learn by Example walkthroughs will appear here.</p><div className="empty-state__actions"><a className="button button--primary" href="/practice">Practice interview →</a><a className="button button--ghost" href="/example">Learn by Example →</a></div></section>
+        <section className="empty-state"><h2>Nothing here yet</h2><p>Finished interviews, half-done drafts, and model answers you open will show up here.</p><div className="empty-state__actions"><a className="button button--primary" href="/practice">Practice interview</a><a className="button button--ghost" href="/example">Learn by example</a></div></section>
       ) : selected ? (
         <div className="history-layout">
           <div className="history-list">
@@ -115,7 +115,7 @@ function PracticeDraftDetail({ item }: { item: PracticeDraftActivity }) {
           <p key={message.id}><strong>{message.role === "candidate" ? "You" : "Interviewer"}</strong>{message.content}</p>
         )) : <p>No conversation yet.</p>}
       </div>
-      <a className="button button--primary resume-practice" href={`/practice?resume=${encodeURIComponent(item.id)}`}>Resume practice →</a>
+      <a className="button button--primary resume-practice" href={`/practice?resume=${encodeURIComponent(item.id)}`}>Resume practice</a>
     </section>
   );
 }

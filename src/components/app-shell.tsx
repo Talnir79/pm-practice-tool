@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 const links = [
   { href: "/practice", label: "Practice" },
-  { href: "/example", label: "Learn by example" },
+  { href: "/example", label: "Model answers" },
   { href: "/history", label: "History" },
 ];
 
@@ -16,11 +16,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <header className="site-header">
         <Link className="brand" href="/">
-          <span className="brand__mark" aria-hidden="true">P</span>
-          <span>
-            <strong>PM Practice</strong>
-            <small>Interview Copilot</small>
-          </span>
+          PM Practice
         </Link>
         <nav aria-label="Primary navigation">
           {links.map((link) => (
